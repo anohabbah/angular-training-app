@@ -1,0 +1,57 @@
+## ADDED Requirements
+
+### Requirement: Country detail display
+
+The `/country/:cca3` page SHALL display the standard attribute set for the country identified by the route's `cca3` parameter.
+
+#### Scenario: Detail page renders attributes
+
+- **WHEN** the user navigates to `/country/:cca3` for a country in the dataset
+- **THEN** the page shows the country's flag, common and official name, region, subregion, capital, population, area, languages, and currencies
+
+#### Scenario: Flag image is optimized and accessible
+
+- **WHEN** the detail page's flag image is rendered
+- **THEN** it uses `NgOptimizedImage` with explicit dimensions and descriptive `alt` text
+
+### Requirement: Bordering country navigation
+
+The detail page SHALL render each bordering country as an interactive chip labelled with the neighbour's common name, navigating to that country's detail page when activated.
+
+#### Scenario: Borders resolved to names
+
+- **WHEN** the country has one or more border `cca3` codes
+- **THEN** each border is shown as a chip whose label is the bordering country's common name, resolved from the cached dataset
+
+#### Scenario: Navigating to a neighbour
+
+- **WHEN** the user activates a bordering-country chip
+- **THEN** the app navigates to `/country/:cca3` for that neighbour and the detail page updates to the neighbour
+
+#### Scenario: Country with no borders
+
+- **WHEN** the country has no border codes
+- **THEN** the page indicates that the country has no bordering countries
+
+### Requirement: Deep-link support
+
+The detail page SHALL load correctly when opened directly via its URL with no prior navigation.
+
+#### Scenario: Direct deep-link with empty store
+
+- **WHEN** the user opens `/country/:cca3` directly and the store has not loaded
+- **THEN** the page triggers the on-demand dataset load, shows a loading state, and renders the country once data is available
+
+#### Scenario: Unknown country code
+
+- **WHEN** the route's `cca3` does not match any country in the loaded dataset
+- **THEN** the page shows an accessible "country not found" message
+
+### Requirement: Detail page error feedback
+
+The detail page SHALL reflect a dataset load failure with accessible feedback.
+
+#### Scenario: Error panel with retry
+
+- **WHEN** the dataset load fails while viewing a detail page
+- **THEN** the page shows an error panel with `role="alert"` and a Retry button that re-invokes the store's load method
