@@ -4,7 +4,7 @@ The app is currently an empty shell with a "Country Explorer" toolbar and no rou
 
 ## What Changes
 
-- Add a data layer that fetches the full country dataset once from restcountries.com v3.1 (`/all` with an explicit `fields=` param), validates each record with Zod (`safeParse`, dropping only genuinely malformed records — fields legitimately absent for real countries are optional with defaults), and holds it in a root-provided `CountriesStore` (`@ngrx/signals` + `@angular-architects/ngrx-toolkit`'s `withCallState`) as the single source of truth, loaded on demand.
+- Add a data layer that fetches the full country dataset once from restcountries.com v3.1 (`/all` with an explicit `fields=` param), validates each record with Zod (`safeParse`, dropping only genuinely malformed records — fields legitimately absent for real countries are optional with defaults), and holds it in a root-provided `CountriesStore` (`@ngrx/signals` with `withEntities` keyed on `cca3` + `@angular-architects/ngrx-toolkit`'s `withCallState`) as the single source of truth, loaded on demand.
 - Add a `/countries` list page: an inline filter bar above a responsive card grid; each card shows flag, name, region, capital, population and links to the detail page; all ~250 filtered cards rendered with lazy-loaded flag images.
 - Add a client-side filter (name search, single-select region, population range) combined with AND, derived via `computed()` signals and synced to URL query params.
 - Add a `/country/:cca3` detail page showing the standard attribute set, with bordering countries as clickable chips that resolve `cca3` codes to names and navigate onward; supports direct deep-linking with on-demand data load.

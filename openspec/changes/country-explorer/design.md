@@ -2,12 +2,13 @@
 
 The app is a freshly scaffolded Angular 22 project (`@ngrx/signals`, `@angular-architects/ngrx-toolkit`, `zod`, Material, Tailwind, Vitest already installed) with an empty `app.routes.ts` and a Material sidenav shell that holds no content. This change builds the Country Explorer experience on top.
 
-Design decisions were resolved in two grilling sessions and are recorded in:
+Design decisions were resolved in three grilling sessions and are recorded in:
 - `CONTEXT.md` — domain glossary (`Country`, `Region`, `Bordering country`, `Filter`, `Filtered list`).
 - `docs/adr/0001` — client-side filtering over a single full fetch.
 - `docs/adr/0002` — URL as the source of truth; the store's filter values are a one-way projection of the URL.
 - `docs/adr/0003` — card grid; `ag-grid` intentionally unused.
 - `docs/adr/0004` — unit tests run in Vitest browser mode so `vitest-axe` can verify WCAG AA color contrast.
+- `docs/adr/0005` — countries stored as a `cca3`-keyed entity collection; `withEntityResources` intentionally unused.
 
 Constraints: all code follows the Angular best practices in `.claude/CLAUDE.md` and `openspec/config.yaml`; implementation follows TDD (Vitest); UI work includes an automated AXE/WCAG AA assertion.
 
@@ -39,14 +40,15 @@ A `providedIn: 'root'` `CountryApiService` wraps `HttpClient`. It requests `GET 
 
 A single `signalStore({ providedIn: 'root' })`:
 
-- **State** (`withState`): `countries: Country[]` plus the filter values `name: string`, `region: string`, `minPop: number | null`, `maxPop: number | null`.
+- **Country collection** (`withEntities` from `@ngrx/signals/entities`): the loaded countries are held as a normalized entity collection keyed on `cca3` via an `entityConfig` with `selectId: (c) => c.cca3` (the `Country` model has no `id` field). It exposes `entities()`, `entityMap()`, and `ids()`. `cca3` is the domain's natural identity (CONTEXT.md), so the keyed collection mirrors the model and gives the detail page O(1) `cca3` lookups for the country itself and for each bordering-country code.
+- **Filter state** (`withState`): the filter values only — `name: string`, `region: string`, `minPop: number | null`, `maxPop: number | null`.
 - **Request state** (`withCallState()` from `@angular-architects/ngrx-toolkit`): provides the `callState` (`init | loading | loaded | error`) and the derived `loading` / `loaded` / `error` computed signals. This is used instead of a hand-rolled `status` union — it is the configured stack's idiom and makes the `country-data` spec's "`loading` is `true`" wording literally correct.
-- **Computed** (`withComputed`): `filtered` — `countries` narrowed by the AND of all three filter dimensions, sorted A–Z by common name; `regions` — distinct regions present in `countries`, sorted; `hasData`, `isEmpty` convenience flags.
-- **Methods** (`withMethods`): `loadAll()` — idempotent: returns immediately if `callState` is `loading` or `loaded`; otherwise sets `loading` (which clears any prior `error`), calls the API service, and sets `countries`/`loaded` or `error`. Because the guard only short-circuits on `loading`/`loaded`, calling `loadAll()` again after a failure re-fetches — so there is **no separate `retry()` method**; the error panel's retry binds straight to `loadAll()`.
+- **Computed** (`withComputed`): `filtered` — `entities()` narrowed by the AND of all three filter dimensions, sorted A–Z by common name; `regions` — distinct regions present in `entities()`, sorted; `hasData`, `isEmpty` convenience flags.
+- **Methods** (`withMethods`): `loadAll()` — idempotent: returns immediately if `callState` is `loading` or `loaded`; otherwise sets `loading` (which clears any prior `error`), calls the API service, and on success populates the collection via `setAllEntities(...)` and sets `loaded` (or `error`). Because the guard only short-circuits on `loading`/`loaded`, calling `loadAll()` again after a failure re-fetches — so there is **no separate `retry()` method**; the error panel's retry binds straight to `loadAll()`.
 - **Filter setters** (`applyFilter({ name, region, minPop, maxPop })`): patches the four filter values. It is **not a public mutation API** — it is invoked only by the list page's URL→store sync (see below). The store's filter values are a one-way projection of the URL (ADR-0002).
-- `findByCode(cca3)` is a plain selector helper used by the detail page (no separate fetch); it uppercases its argument for a case-insensitive lookup.
+- `findByCode(cca3)` is a plain selector helper used by the detail page (no separate fetch); it reads `entityMap()` after uppercasing its argument for a case-insensitive lookup.
 
-*Alternative considered:* two stores (data + filter) or a plain service with bare signals. Rejected per the grilling session — one store keeps the `filtered` computed colocated with its inputs and matches the configured stack. *Alternative considered:* a hand-rolled `status` union — rejected in favour of `withCallState`, the toolkit the stack already mandates.
+*Alternative considered:* a plain `countries: Country[]` array instead of `withEntities`. Rejected — `cca3` is a real primary key and the detail page's access pattern (resolve the route `cca3`, then each border `cca3` to a name) is entirely keyed, so a normalized collection deletes hand-written lookup code; the `filtered`/`regions` computeds derive from `entities()` at no extra cost. *Alternative considered:* `@angular-architects/ngrx-toolkit`'s `withEntityResources` (entities + resource-based loading bundled in one feature). Rejected — it is typed `<Entity extends { id: EntityId }>` and accepts no `selectId`, so it would force an `id` field onto `Country` duplicating `cca3` (or renaming the domain's identity term); `withEntities` + `withCallState` instead preserves `cca3` as the sole identity and keeps the load mechanism a separate, deliberate decision. See ADR-0005. *Alternative considered:* two stores (data + filter) or a plain service with bare signals. Rejected per the grilling session — one store keeps the `filtered` computed colocated with its inputs and matches the configured stack. *Alternative considered:* a hand-rolled `status` union — rejected in favour of `withCallState`, the toolkit the stack already mandates.
 
 ### URL is the source of truth for filter + detail state
 

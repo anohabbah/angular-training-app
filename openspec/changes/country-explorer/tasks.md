@@ -20,7 +20,7 @@
 
 - [ ] 3.1 Write failing tests for `loadAll` — sets `loading`, then `loaded` with countries on success; sets `error` on failure; is idempotent (no second request when already `loading`/`loaded`)
 - [ ] 3.2 Write a failing test that invoking `loadAll` again after a failure clears the error and re-issues the request (no separate `retry` method)
-- [ ] 3.3 Implement the `signalStore` with `withState` (countries + filter values), `withCallState`, `loadAll`, and the case-insensitive `findByCode` selector
+- [ ] 3.3 Implement the `signalStore` with `withEntities` (`Country` collection keyed on `cca3` via an `entityConfig` `selectId`), `withState` (filter values only), `withCallState`, `loadAll` (populates the collection via `setAllEntities`), and the case-insensitive `findByCode` `entityMap` lookup
 - [ ] 3.4 Write failing tests for the `regions` computed (distinct, sorted) and the default `filtered` computed (all countries, sorted A–Z by common name)
 - [ ] 3.5 Implement `withComputed` for `regions`, `filtered`, and the `isEmpty`/`hasData` flags
 
