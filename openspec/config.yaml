@@ -9,7 +9,10 @@ context: |
   - Angular 22 (standalone components, no NgModules)
   - TypeScript 6.x with strict type checking
   - Angular Material 22 + Angular CDK for UI components
-  - @angular/aria for headless accessible UI primitives
+  - @angular/aria for headless accessible interactive-widget primitives
+    (combobox, listbox, tabs, accordion, menu, tree, toolbar, grid) —
+    preferred over hand-rolled ARIA roles when no native HTML element
+    fits; native HTML stays first choice. See docs/adr/0007.
   - NgRx Signals (@ngrx/signals) + @angular-architects/ngrx-toolkit for state
   - RxJS 7.8 for streams and HTTP
   - ag-grid-angular for data grids
@@ -39,6 +42,11 @@ context: |
   - Accessibility is required: pass AXE checks, meet WCAG AA (focus management,
     color contrast, ARIA attributes)
 
+  Angular code generation: all Angular production code (components, services,
+  directives, forms, routing, templates) MUST be generated with the
+  angular-developer skill loaded — it is the authoritative source for the
+  Angular best practices above and for @angular/aria primitive usage.
+
   Testing & TDD: all implementation MUST follow the /tdd skill
   (red-green-refactor) — write a failing test, make it pass, then refactor.
   Tests run with Vitest via `pnpm test`. UI changes must include an
@@ -51,5 +59,7 @@ rules:
   design:
     - Specify signal-based state shape and component responsibilities
     - Note lazy-loading boundaries and standalone component structure
+    - Name the @angular/aria primitive for any new interactive widget; do not specify hand-rolled ARIA roles (see docs/adr/0007)
   tasks:
     - Order tasks so each starts with its failing test (per the TDD workflow in context)
+    - Note that Angular code-generation tasks are performed with the angular-developer skill loaded (per context)
