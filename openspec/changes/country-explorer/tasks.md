@@ -34,8 +34,8 @@
 
 ## 5. List page
 
-- [ ] 5.1 Write a failing test for `FilterBar` — reactive form renders name/region/population controls, "All regions" option present, emits filter changes (debounced for name/population)
-- [ ] 5.2 Implement the `FilterBar` standalone component (reactive form, `input()` regions, `output()` changes)
+- [ ] 5.1 Write a failing test for `FilterBar` — signal form renders name/region/population controls, "All regions" option present, emits filter changes (debounced for name/population)
+- [ ] 5.2 Implement the `FilterBar` standalone component (signal form, all-string model, `input()` regions, `output()` changes)
 - [ ] 5.3 Write a failing test for `CountryCard` — renders the flag (`NgOptimizedImage` `fill` mode, lazy, `flags.alt` or `Flag of {common name}` fallback), name, region, capital, population; links to `/country/:cca3`
 - [ ] 5.4 Write a failing test for the flag-error fallback — a broken flag URL renders a placeholder in the same fixed-size container
 - [ ] 5.5 Implement the `CountryCard` standalone component (flag container, `flagError` signal, card router link)

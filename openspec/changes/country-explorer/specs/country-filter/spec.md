@@ -2,7 +2,7 @@
 
 ### Requirement: Filter bar controls
 
-The `/countries` page SHALL provide an inline filter bar, built as a reactive form, with a name search input, a single-select region dropdown, and a population range (minimum and maximum) input.
+The `/countries` page SHALL provide an inline filter bar with a name search input, a single-select region dropdown, and a population range (minimum and maximum) input.
 
 #### Scenario: Filter bar is rendered
 

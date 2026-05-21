@@ -31,7 +31,7 @@ context: |
   - `class`/`style` bindings, not `ngClass`/`ngStyle`
   - Prefer Tailwind utility classes over custom CSS — only write custom CSS
     when no utility class covers the need
-  - Reactive forms over template-driven forms
+  - Signal forms for new forms (Angular 21+); reactive forms for complex/legacy; never template-driven
   - Host bindings in the `host` object, not `@HostBinding`/`@HostListener`
   - Lazy-loaded feature routes; `providedIn: 'root'` singleton services
   - `NgOptimizedImage` for static images
