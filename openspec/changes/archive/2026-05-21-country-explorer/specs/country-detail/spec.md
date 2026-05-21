@@ -2,11 +2,11 @@
 
 ### Requirement: Country detail display
 
-The `/country/:cca3` page SHALL display the standard attribute set for the country identified by the route's `cca3` parameter.
+The `/countries/:cca3` page SHALL display the standard attribute set for the country identified by the route's `cca3` parameter.
 
 #### Scenario: Detail page renders attributes
 
-- **WHEN** the user navigates to `/country/:cca3` for a country in the dataset
+- **WHEN** the user navigates to `/countries/:cca3` for a country in the dataset
 - **THEN** the page shows the country's flag, common and official name, region, subregion, capital, population, languages, and currencies
 - **AND** `languages` is rendered as the comma-joined language names sorted alphabetically (e.g. "English, French")
 - **AND** `currencies` is rendered as the comma-joined currency names sorted alphabetically, each followed by its symbol in parentheses when the currency has one (e.g. "Euro (€), US Dollar ($)"), and the name alone when it does not
@@ -40,7 +40,7 @@ The detail page SHALL render each bordering country as an interactive chip label
 #### Scenario: Navigating to a neighbour
 
 - **WHEN** the user activates a bordering-country chip
-- **THEN** the app navigates to `/country/:cca3` for that neighbour
+- **THEN** the app navigates to `/countries/:cca3` for that neighbour
 - **AND** the detail page re-renders for the neighbour even though the same component instance is reused (the `cca3` route param is a reactive signal `input()`)
 
 #### Scenario: Country with no borders
@@ -54,7 +54,7 @@ The detail page SHALL load correctly when opened directly via its URL with no pr
 
 #### Scenario: Direct deep-link with empty store
 
-- **WHEN** the user opens `/country/:cca3` directly and the store has not loaded
+- **WHEN** the user opens `/countries/:cca3` directly and the store has not loaded
 - **THEN** the page triggers the on-demand dataset load, shows a loading state, and renders the country once data is available
 
 #### Scenario: Unknown country code

@@ -37,7 +37,7 @@ Each country card SHALL display the country's flag, common name, region, capital
 #### Scenario: Activating a card opens the detail page
 
 - **WHEN** the user clicks or presses Enter on a country card
-- **THEN** the app navigates to `/country/:cca3` for that country
+- **THEN** the app navigates to `/countries/:cca3` for that country
 
 ### Requirement: Empty state
 

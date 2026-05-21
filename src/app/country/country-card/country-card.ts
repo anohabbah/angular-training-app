@@ -1,0 +1,66 @@
+import { NgOptimizedImage } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { MatCard, MatCardContent, MatCardImage } from '@angular/material/card';
+import { RouterLink } from '@angular/router';
+
+import { Country } from '../data/country.schema';
+
+@Component({
+  selector: 'app-country-card',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgOptimizedImage, RouterLink, MatCard, MatCardContent, MatCardImage],
+  template: `
+    <a [routerLink]="['/countries', country().cca3]">
+      <mat-card class="overflow-hidden">
+        <div mat-card-image data-testid="flag-container" class="h-40 overflow-hidden">
+          @if (!flagError()) {
+            <img
+              [ngSrc]="flagSrc()"
+              [alt]="flagAlt()"
+              fill
+              class="object-cover"
+              (error)="flagError.set(true)"
+            />
+          } @else {
+            <div
+              data-testid="flag-placeholder"
+              role="img"
+              [attr.aria-label]="flagAlt()"
+              class="flex h-full w-full items-center justify-center bg-[var(--mat-sys-surface-variant)]"
+            >
+              <span aria-hidden="true">🏳</span>
+            </div>
+          }
+        </div>
+
+        <mat-card-content>
+          <h3>{{ country().name.common }}</h3>
+          <p><strong>Region:</strong> {{ country().region }}</p>
+          <p><strong>Capital:</strong> {{ capitalDisplay() }}</p>
+          <p><strong>Population:</strong> {{ populationDisplay() }}</p>
+        </mat-card-content>
+      </mat-card>
+    </a>
+  `,
+})
+export class CountryCard {
+  readonly country = input.required<Country>();
+
+  readonly flagError = signal(false);
+
+  protected readonly flagSrc = computed(
+    () => this.country().flags.svg ?? this.country().flags.png ?? ''
+  );
+
+  protected readonly flagAlt = computed(() => {
+    const alt = this.country().flags.alt;
+    return alt.trim() !== '' ? alt : `Flag of ${this.country().name.common}`;
+  });
+
+  protected readonly capitalDisplay = computed(() => {
+    const capitals = this.country().capital;
+    return capitals.length > 0 ? capitals.join(', ') : 'N/A';
+  });
+
+  protected readonly populationDisplay = computed(() => this.country().population.toLocaleString());
+}

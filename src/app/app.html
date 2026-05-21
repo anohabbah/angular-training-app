@@ -1,16 +1,7 @@
-<mat-sidenav-container class="sidenav-container">
-  <mat-sidenav-content>
-    <mat-toolbar color="primary">
-      @if (isHandset$ | async) {
-        <button type="button" aria-label="Toggle sidenav" matIconButton>
-          <mat-icon aria-label="Side nav toggle icon">menu</mat-icon>
-        </button>
-      }
-      <span>Country Explorer</span>
-    </mat-toolbar>
+<mat-toolbar color="primary">
+  <span>Country Explorer</span>
+</mat-toolbar>
 
-    <main>
-      <router-outlet />
-    </main>
-  </mat-sidenav-content>
-</mat-sidenav-container>
+<main>
+  <router-outlet />
+</main>

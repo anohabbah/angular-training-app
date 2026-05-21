@@ -1,4 +1,3 @@
-
 You are an expert in TypeScript, Angular, and scalable web application development. You write functional, maintainable, performant, and accessible code following Angular and TypeScript best practices.
 
 ## TypeScript Best Practices
@@ -16,6 +15,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Do NOT use the `@HostBinding` and `@HostListener` decorators. Put host bindings inside the `host` object of the `@Component` or `@Directive` decorator instead
 - Use `NgOptimizedImage` for all static images.
   - `NgOptimizedImage` does not work for inline base64 images.
+- Prefer Angular Material components over raw HTML elements when a Material equivalent exists (e.g. `mat-form-field` with `matInput`, `mat-select`, `mat-checkbox`, `mat-menu`, `matButton`). Material components ship built-in accessibility, keyboard support, and theme integration. Use a native HTML element only when Material has no equivalent; use `@angular/aria` primitives only when neither a Material component nor a native element fits.
 
 ## Accessibility Requirements
 
@@ -32,6 +32,7 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Prefer Signal Forms (`@angular/forms/signals`) for new forms on Angular 21+; use Reactive forms for complex or legacy forms; do NOT use Template-driven forms
 - Do NOT use `ngClass`, use `class` bindings instead
 - Do NOT use `ngStyle`, use `style` bindings instead
+- Prefer Tailwind CSS utility classes for styling. Only write custom CSS — a component `styles`/`styleUrl` or an inline `style` — when no utility class covers the need.
 - When using external templates/styles, use paths relative to the component TS file.
 
 ## State Management
@@ -53,3 +54,9 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Design services around a single responsibility
 - Use the `providedIn: 'root'` option for singleton services
 - Use the `inject()` function instead of constructor injection
+
+## Testing
+
+- Follow test-driven development (red-green-refactor) for every feature and bugfix: write a failing test first, watch it fail, make it pass with the minimal change, then refactor. Use the `tdd` skill.
+- Tests run with Vitest via `pnpm test`.
+- UI changes MUST include an accessibility check (AXE / WCAG AA).

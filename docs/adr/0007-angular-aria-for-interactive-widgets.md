@@ -1,5 +1,11 @@
 # Angular Aria for headless interactive widgets
 
+> **Superseded by [ADR 0008](0008-angular-material-default-for-ui-components.md)
+> on 2026-05-21.** Angular Material is now the default for UI components and
+> interactive widgets; `@angular/aria` is a last resort, not the first choice.
+> The decision below is kept for history. Its rejection of hand-rolled
+> `role`/`aria-*` attributes still holds.
+
 Interactive widgets that go beyond a native HTML control need full WAI-ARIA
 behaviour — keyboard interaction, focus management, roving tabindex,
 ARIA-attribute state, screen-reader semantics. We use `@angular/aria`
@@ -31,7 +37,7 @@ widget MUST name the `@angular/aria` primitive (e.g. "an `ngCombobox`
 autocomplete", "an `ngTabs` panel") rather than "a custom dropdown with ARIA
 attributes". Note the terminology trap — `aria-live`, `role="alert"` and
 "ARIA attributes" in the existing `country-explorer` artifacts are plain HTML
-attributes on otherwise-native markup, *not* this package; the two are easy
+attributes on otherwise-native markup, _not_ this package; the two are easy
 to conflate.
 
 `@angular/aria` is currently a release candidate (`22.0.0-rc.1`). Keep the

@@ -11,8 +11,10 @@ context: |
   - Angular Material 22 + Angular CDK for UI components
   - @angular/aria for headless accessible interactive-widget primitives
     (combobox, listbox, tabs, accordion, menu, tree, toolbar, grid) —
-    preferred over hand-rolled ARIA roles when no native HTML element
-    fits; native HTML stays first choice. See docs/adr/0007.
+    a last resort, used only when neither an Angular Material component
+    nor a native HTML element fits; never hand-rolled ARIA roles.
+    Preference order: Material component → native HTML element →
+    @angular/aria primitive. See docs/adr/0008.
   - NgRx Signals (@ngrx/signals) + @angular-architects/ngrx-toolkit for state
   - RxJS 7.8 for streams and HTTP
   - ag-grid-angular for data grids
@@ -55,11 +57,19 @@ context: |
 # Per-artifact rules (optional)
 rules:
   proposal:
+    - Load the /angular-developer skill before drafting — it is the authoritative source for the Angular best practices and accessibility requirements this artifact must reflect
     - State which Angular best practices and accessibility requirements apply
   design:
+    - Load the /angular-developer skill before drafting — it is the authoritative source for the architecture, component selection, and accessibility guidance this artifact must reflect
     - Specify signal-based state shape and component responsibilities
     - Note lazy-loading boundaries and standalone component structure
-    - Name the @angular/aria primitive for any new interactive widget; do not specify hand-rolled ARIA roles (see docs/adr/0007)
+    - Name the component for any new interactive widget or control, following the Material component → native HTML element → @angular/aria primitive order of preference; never hand-rolled ARIA roles (see docs/adr/0008)
+  specs:
+    - Keep specs implementation-agnostic — describe observable behavior (what the user sees and does), not signals, component names, or file structure (those belong in design)
+    - Give every requirement at least one #### Scenario with concrete WHEN/THEN steps, covering edge, error, and empty states — not just the happy path
+    - Phrase each scenario so it maps directly to a Vitest test case, so the tasks artifact can start each task from that failing test
+    - For UI behavior requirements, include explicit accessibility acceptance scenarios — keyboard operation, focus management, and AXE / WCAG AA
   tasks:
+    - Load the /tdd skill before drafting — it is the authoritative source for the red-green-refactor task ordering this artifact must reflect
     - Order tasks so each starts with its failing test (per the TDD workflow in context)
     - Note that Angular code-generation tasks are performed with the angular-developer skill loaded (per context)

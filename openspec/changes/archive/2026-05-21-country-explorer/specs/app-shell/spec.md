@@ -2,7 +2,7 @@
 
 ### Requirement: Lazy-loaded feature routes
 
-The application SHALL define routes for the list and detail pages, each loaded lazily as a standalone component.
+The application SHALL define routes for the list and detail pages as a child-route file nested under the `countries` path, each loaded lazily as a standalone component.
 
 #### Scenario: Default route redirects to the list
 
@@ -16,7 +16,7 @@ The application SHALL define routes for the list and detail pages, each loaded l
 
 #### Scenario: Detail route
 
-- **WHEN** the user navigates to `/country/:cca3`
+- **WHEN** the user navigates to `/countries/:cca3`
 - **THEN** the router lazily loads and displays the detail page component for the given `cca3`
 
 ### Requirement: HttpClient availability
@@ -57,7 +57,7 @@ On every route activation the application SHALL move keyboard focus to the route
 
 #### Scenario: Focus moves on detail navigation
 
-- **WHEN** the user navigates to `/country/:cca3`
+- **WHEN** the user navigates to `/countries/:cca3`
 - **THEN** keyboard focus moves to the detail page's `<h1>` (the country's common name), which is programmatically focusable via `tabindex="-1"`
 
 #### Scenario: Focus moves on border-to-border navigation
