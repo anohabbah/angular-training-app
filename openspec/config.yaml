@@ -9,6 +9,7 @@ context: |
   - Angular 22 (standalone components, no NgModules)
   - TypeScript 6.x with strict type checking
   - Angular Material 22 + Angular CDK for UI components
+  - @angular/aria for headless accessible UI primitives
   - NgRx Signals (@ngrx/signals) + @angular-architects/ngrx-toolkit for state
   - RxJS 7.8 for streams and HTTP
   - ag-grid-angular for data grids
