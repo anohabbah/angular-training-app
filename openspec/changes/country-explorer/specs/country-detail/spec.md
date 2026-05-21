@@ -7,7 +7,9 @@ The `/country/:cca3` page SHALL display the standard attribute set for the count
 #### Scenario: Detail page renders attributes
 
 - **WHEN** the user navigates to `/country/:cca3` for a country in the dataset
-- **THEN** the page shows the country's flag, common and official name, region, subregion, capital, population, area, languages, and currencies
+- **THEN** the page shows the country's flag, common and official name, region, subregion, capital, population, languages, and currencies
+- **AND** `languages` is rendered as the comma-joined language names sorted alphabetically (e.g. "English, French")
+- **AND** `currencies` is rendered as the comma-joined currency names sorted alphabetically, each followed by its symbol in parentheses when the currency has one (e.g. "Euro (€), US Dollar ($)"), and the name alone when it does not
 
 #### Scenario: Flag image is optimized and accessible
 
@@ -22,7 +24,7 @@ The `/country/:cca3` page SHALL display the standard attribute set for the count
 
 #### Scenario: Optional attribute is absent
 
-- **WHEN** the country legitimately lacks an optional attribute (e.g. no capital, no subregion)
+- **WHEN** the country legitimately lacks an optional attribute — no capital, no subregion, or no languages / currencies (an empty `{}`)
 - **THEN** the page renders an explicit placeholder (such as "N/A") for that attribute rather than an empty space
 
 ### Requirement: Bordering country navigation
@@ -33,6 +35,7 @@ The detail page SHALL render each bordering country as an interactive chip label
 
 - **WHEN** the country has one or more border `cca3` codes
 - **THEN** each border is shown as a chip whose label is the bordering country's common name, resolved from the cached dataset
+- **AND** any border code that does not resolve to a country in the dataset is omitted (no chip rendered); if no border code resolves, the page shows the "no bordering countries" state
 
 #### Scenario: Navigating to a neighbour
 

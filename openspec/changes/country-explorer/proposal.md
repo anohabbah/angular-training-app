@@ -20,7 +20,7 @@ Out of scope: user-facing sort controls (fixed alphabetical order), subregion fi
 - `country-list`: The `/countries` list page — responsive card grid, card content, navigation to detail, and empty state.
 - `country-filter`: Client-side filtering by name, region, and population (AND-combined), with filter state synced to URL query params.
 - `country-detail`: The `/country/:cca3` detail page — standard attribute display, bordering-country navigation chips, and deep-link support.
-- `app-shell`: Application shell cleanup and lazy-loaded routing for the list and detail pages.
+- `app-shell`: Application shell cleanup, lazy-loaded routing for the list and detail pages, and route-change focus management.
 
 ### Modified Capabilities
 <!-- None — no existing specs. -->
@@ -28,7 +28,7 @@ Out of scope: user-facing sort controls (fixed alphabetical order), subregion fi
 ## Impact
 
 - **Code**: `src/app/app.ts`, `app.html`, `app.routes.ts`, `app.config.ts` (`provideHttpClient()`, `withComponentInputBinding()`); new feature folders for data, list, filter, and detail.
-- **Dependencies**: Uses already-installed `@ngrx/signals`, `@angular-architects/ngrx-toolkit`, `zod`, `@angular/material`, `rxjs`, Tailwind. Adds `vitest-axe` and a Vitest browser-mode provider as **devDependencies** (ADR-0004) so the accessibility check is automated. No new runtime dependencies; `ag-grid-angular` left dormant.
+- **Dependencies**: Uses already-installed `@ngrx/signals`, `@angular-architects/ngrx-toolkit`, `zod`, `@angular/material`, `rxjs`, Tailwind. The accessibility tooling is also already installed — `vitest-axe` and the `@vitest/browser-playwright` browser-mode provider are devDependencies and `angular.json` runs the `@angular/build:unit-test` builder with `browsers: ['chromium']` (ADR-0004); only the `vitest-axe` matcher wiring (a setup file + `tsconfig.spec.json` types) remains. No new dependencies of any kind; `ag-grid-angular` left dormant.
 - **External**: Depends on the restcountries.com v3.1 public API (no key required).
 - **Angular best practices applied**: standalone components, signals/`computed()`, `input()`/`output()`, `inject()`, `ChangeDetectionStrategy.OnPush`, native control flow, `class`/`style` bindings, reactive forms for the filter bar, lazy-loaded routes, `providedIn: 'root'` store/service, `NgOptimizedImage` for flags, no `any`.
 - **Accessibility**: must pass AXE checks and meet WCAG AA — focus management on navigation, color contrast, ARIA for the filter bar, loading (`aria-live`) and error (`role="alert"`) states, and accessible flag `alt` text (with a `Flag of {common name}` fallback). Verified by automated `vitest-axe` `toHaveNoViolations()` assertions running in Vitest browser mode.

@@ -9,7 +9,7 @@ world's countries. Data is sourced live from the public restcountries.com API.
 The central entity. A sovereign or recognized territory identified by its
 three-letter `cca3` code. The app works with a standard attribute set: common
 and official name, `cca3` code, flag (with alt text), region, subregion,
-capital, population, area, languages, currencies, and bordering countries.
+capital, population, languages, currencies, and bordering countries.
 _Avoid_: Nation, state, territory (use "Country" for all of them).
 
 **Region**:

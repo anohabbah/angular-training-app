@@ -38,7 +38,7 @@ The system SHALL validate every country record from the API against a Zod schema
 - **WHEN** a record omits an optional field that real countries genuinely lack — `capital`, `subregion`, `borders`, `languages`, `currencies`, or flag alt text
 - **THEN** the record passes validation, the missing field is defaulted (empty array, empty string, or empty object), and the record is NOT counted as dropped
 
-Only `name.common`, `name.official`, `cca3`, `flags` (`svg` or `png`), `region`, `population`, and `area` are required; a record is dropped only when one of those is missing or malformed.
+Only `name.common`, `name.official`, `cca3`, `flags` (`svg` or `png`), `region`, and `population` are required; a record is dropped only when one of those is missing or malformed.
 
 ### Requirement: Loading and error state
 
