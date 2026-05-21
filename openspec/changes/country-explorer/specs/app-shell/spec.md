@@ -28,6 +28,15 @@ The application SHALL provide `HttpClient` at the application root so the data l
 - **WHEN** the application bootstraps
 - **THEN** `HttpClient` is available for injection by the data layer
 
+### Requirement: Router component-input binding
+
+The application SHALL enable router component-input binding so route parameters and query parameters bind directly to component `input()`s.
+
+#### Scenario: Component input binding is enabled
+
+- **WHEN** the application configures the router
+- **THEN** `provideRouter()` includes `withComponentInputBinding()`, making the detail page's `cca3` route parameter and the list page's filter query parameters available as reactive component `input()`s
+
 ### Requirement: Shell cleanup
 
 The application shell SHALL present only a toolbar and the routed content, with the unused scaffolded navigation removed.

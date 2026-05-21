@@ -12,7 +12,18 @@ The `/country/:cca3` page SHALL display the standard attribute set for the count
 #### Scenario: Flag image is optimized and accessible
 
 - **WHEN** the detail page's flag image is rendered
-- **THEN** it uses `NgOptimizedImage` with explicit dimensions and descriptive `alt` text
+- **THEN** it uses `NgOptimizedImage` in `fill` mode inside a fixed-size container with `object-fit: contain`
+- **AND** its `alt` text is the country's `flags.alt` when present, or `Flag of {common name}` when `flags.alt` is empty
+
+#### Scenario: Flag image fails to load
+
+- **WHEN** the detail page's flag image URL returns an error (e.g. HTTP 404)
+- **THEN** a neutral placeholder is rendered in the same fixed-size container, with the `alt` text preserved
+
+#### Scenario: Optional attribute is absent
+
+- **WHEN** the country legitimately lacks an optional attribute (e.g. no capital, no subregion)
+- **THEN** the page renders an explicit placeholder (such as "N/A") for that attribute rather than an empty space
 
 ### Requirement: Bordering country navigation
 
@@ -26,7 +37,8 @@ The detail page SHALL render each bordering country as an interactive chip label
 #### Scenario: Navigating to a neighbour
 
 - **WHEN** the user activates a bordering-country chip
-- **THEN** the app navigates to `/country/:cca3` for that neighbour and the detail page updates to the neighbour
+- **THEN** the app navigates to `/country/:cca3` for that neighbour
+- **AND** the detail page re-renders for the neighbour even though the same component instance is reused (the `cca3` route param is a reactive signal `input()`)
 
 #### Scenario: Country with no borders
 

@@ -83,3 +83,8 @@ The system SHALL reflect the active filter values in the URL query parameters (`
 
 - **WHEN** the user opens `/countries` with filter query parameters present
 - **THEN** the filter bar is initialized from those parameters and the list is filtered accordingly
+
+#### Scenario: Filter changes do not pollute browser history
+
+- **WHEN** the user changes filter values and then presses the browser Back button
+- **THEN** the browser leaves `/countries` rather than stepping back through each intermediate filter state (filter navigations replace the current history entry)

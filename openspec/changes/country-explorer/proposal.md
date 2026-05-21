@@ -4,7 +4,7 @@ The app is currently an empty shell with a "Country Explorer" toolbar and no rou
 
 ## What Changes
 
-- Add a data layer that fetches the full country dataset once from restcountries.com v3.1 (`/all` with an explicit `fields=` param), validates each record with Zod (`safeParse`, dropping invalid records), and holds it in a root-provided `CountriesStore` (`@ngrx/signals`) as the single source of truth, loaded on demand.
+- Add a data layer that fetches the full country dataset once from restcountries.com v3.1 (`/all` with an explicit `fields=` param), validates each record with Zod (`safeParse`, dropping only genuinely malformed records — fields legitimately absent for real countries are optional with defaults), and holds it in a root-provided `CountriesStore` (`@ngrx/signals` + `@angular-architects/ngrx-toolkit`'s `withCallState`) as the single source of truth, loaded on demand.
 - Add a `/countries` list page: an inline filter bar above a responsive card grid; each card shows flag, name, region, capital, population and links to the detail page; all ~250 filtered cards rendered with lazy-loaded flag images.
 - Add a client-side filter (name search, single-select region, population range) combined with AND, derived via `computed()` signals and synced to URL query params.
 - Add a `/country/:cca3` detail page showing the standard attribute set, with bordering countries as clickable chips that resolve `cca3` codes to names and navigate onward; supports direct deep-linking with on-demand data load.
@@ -27,8 +27,8 @@ Out of scope: user-facing sort controls (fixed alphabetical order), subregion fi
 
 ## Impact
 
-- **Code**: `src/app/app.ts`, `app.html`, `app.routes.ts`, `app.config.ts` (HttpClient provider); new feature folders for data, list, filter, and detail.
-- **Dependencies**: Uses already-installed `@ngrx/signals`, `zod`, `@angular/material`, `rxjs`, Tailwind. No new dependencies; `ag-grid-angular` left dormant.
+- **Code**: `src/app/app.ts`, `app.html`, `app.routes.ts`, `app.config.ts` (`provideHttpClient()`, `withComponentInputBinding()`); new feature folders for data, list, filter, and detail.
+- **Dependencies**: Uses already-installed `@ngrx/signals`, `@angular-architects/ngrx-toolkit`, `zod`, `@angular/material`, `rxjs`, Tailwind. Adds `vitest-axe` and a Vitest browser-mode provider as **devDependencies** (ADR-0004) so the accessibility check is automated. No new runtime dependencies; `ag-grid-angular` left dormant.
 - **External**: Depends on the restcountries.com v3.1 public API (no key required).
 - **Angular best practices applied**: standalone components, signals/`computed()`, `input()`/`output()`, `inject()`, `ChangeDetectionStrategy.OnPush`, native control flow, `class`/`style` bindings, reactive forms for the filter bar, lazy-loaded routes, `providedIn: 'root'` store/service, `NgOptimizedImage` for flags, no `any`.
-- **Accessibility**: must pass AXE checks and meet WCAG AA — focus management on navigation, color contrast, ARIA for the filter bar, loading (`aria-live`) and error (`role="alert"`) states, and accessible flag `alt` text.
+- **Accessibility**: must pass AXE checks and meet WCAG AA — focus management on navigation, color contrast, ARIA for the filter bar, loading (`aria-live`) and error (`role="alert"`) states, and accessible flag `alt` text (with a `Flag of {common name}` fallback). Verified by automated `vitest-axe` `toHaveNoViolations()` assertions running in Vitest browser mode.

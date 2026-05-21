@@ -10,3 +10,10 @@ We chose this over in-memory-only state (resets on refresh) and over
 surprise users with stale filters). The cost is router↔store synchronisation
 logic for the filter values. This is a deliberate, consistent stance: the URL
 fully describes what the user is looking at.
+
+The `CountriesStore` still holds the filter values (`name`, `Region`,
+population bounds), but only as a **one-way projection of the URL** — they are
+written exclusively by the query-param→store sync and have no public setters.
+Only user input (the filter form) writes the URL. A future engineer should not
+"fix" the store by exposing filter setters: that would create a second writer
+and break the single-source-of-truth guarantee.

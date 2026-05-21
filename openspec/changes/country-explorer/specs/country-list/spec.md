@@ -26,7 +26,13 @@ Each country card SHALL display the country's flag, common name, region, capital
 #### Scenario: Flag image is optimized and accessible
 
 - **WHEN** a card's flag image is rendered
-- **THEN** it uses `NgOptimizedImage` with explicit width and height, lazy loading, and descriptive `alt` text
+- **THEN** it uses `NgOptimizedImage` in `fill` mode inside a fixed-size container with `object-fit: contain` and lazy loading
+- **AND** its `alt` text is the country's `flags.alt` when present, or `Flag of {common name}` when `flags.alt` is empty
+
+#### Scenario: Flag image fails to load
+
+- **WHEN** a card's flag image URL returns an error (e.g. HTTP 404)
+- **THEN** the card renders a neutral placeholder in the same fixed-size container, with no layout shift and the `alt` text preserved
 
 #### Scenario: Activating a card opens the detail page
 
