@@ -1,0 +1,54 @@
+schema: spec-driven
+
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+context: |
+  Project: angular-training-app (Country Explorer)
+
+  Tech stack:
+  - Angular 22 (standalone components, no NgModules)
+  - TypeScript 6.x with strict type checking
+  - Angular Material 22 + Angular CDK for UI components
+  - NgRx Signals (@ngrx/signals) + @angular-architects/ngrx-toolkit for state
+  - RxJS 7.8 for streams and HTTP
+  - ag-grid-angular for data grids
+  - Zod 4 for runtime schema validation
+  - Tailwind CSS 4 for styling
+  - Vitest 4 (+ jsdom) for unit tests
+  - pnpm as package manager, Angular CLI for tooling
+
+  Conventions:
+  - Use Conventional Commits for all commit messages
+    (e.g. `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`)
+
+  Angular developer best practices (all generated code MUST follow these):
+  - Standalone components only; never set `standalone: true` (default in v20+)
+  - Use signals for state, `computed()` for derived state, `input()`/`output()` functions
+  - `inject()` for dependency injection, not constructor injection
+  - `ChangeDetectionStrategy.OnPush` on every component
+  - Native control flow (`@if`, `@for`, `@switch`); no `*ngIf`/`*ngFor`/`*ngSwitch`
+  - `class`/`style` bindings, not `ngClass`/`ngStyle`
+  - Prefer Tailwind utility classes over custom CSS — only write custom CSS
+    when no utility class covers the need
+  - Reactive forms over template-driven forms
+  - Host bindings in the `host` object, not `@HostBinding`/`@HostListener`
+  - Lazy-loaded feature routes; `providedIn: 'root'` singleton services
+  - `NgOptimizedImage` for static images
+  - Avoid `any`; use `unknown` when type is uncertain; prefer type inference
+  - Accessibility is required: pass AXE checks, meet WCAG AA (focus management,
+    color contrast, ARIA attributes)
+
+  Testing & TDD: all implementation MUST follow the /tdd skill
+  (red-green-refactor) — write a failing test, make it pass, then refactor.
+  Tests run with Vitest via `pnpm test`. UI changes must include an
+  accessibility verification step (AXE / WCAG AA).
+
+# Per-artifact rules (optional)
+rules:
+  proposal:
+    - State which Angular best practices and accessibility requirements apply
+  design:
+    - Specify signal-based state shape and component responsibilities
+    - Note lazy-loading boundaries and standalone component structure
+  tasks:
+    - Order tasks so each starts with its failing test (per the TDD workflow in context)
