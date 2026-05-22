@@ -27,6 +27,49 @@ export interface MockCountriesApiOptions {
   readonly delayMs?: number;
 }
 
+/** The `route.fulfill` options a mocked response is described by. */
+interface MockResponse {
+  readonly status: number;
+  readonly contentType: string;
+  readonly body: string;
+}
+
+/** A 200 response carrying `dataset` as the JSON body. */
+const okResponse = (dataset: RawCountry[]): MockResponse => ({
+  status: 200,
+  contentType: 'application/json',
+  body: JSON.stringify(dataset),
+});
+
+/** A 500 response with the error body shape the store surfaces on failure. */
+const errorResponse = (): MockResponse => ({
+  status: 500,
+  contentType: 'application/json',
+  body: JSON.stringify({ message: 'Internal Server Error' }),
+});
+
+/**
+ * Registers a route on the countries API and returns a {@link RequestCounter}.
+ *
+ * `respond` decides, per request, how to fulfil it: it receives the 1-based
+ * attempt number and returns the {@link MockResponse} to send. This centralises
+ * the counter increment, `lastUrl` capture and `route.fulfill` call so the
+ * three public mocks each only describe their own response policy.
+ */
+async function interceptCountriesApi(
+  page: Page,
+  respond: (attempt: number) => MockResponse | Promise<MockResponse>
+): Promise<RequestCounter> {
+  let count = 0;
+  let lastUrl: string | undefined;
+  await page.route(COUNTRIES_API_GLOB, async (route) => {
+    count += 1;
+    lastUrl = route.request().url();
+    await route.fulfill(await respond(count));
+  });
+  return { count: () => count, lastUrl: () => lastUrl };
+}
+
 /**
  * Intercepts the countries API and fulfils it with `dataset` as JSON.
  *
@@ -43,41 +86,28 @@ export async function mockCountriesApi(
   options: MockCountriesApiOptions = {}
 ): Promise<RequestCounter> {
   const delayMs = options.delayMs ?? 0;
-  let count = 0;
-  let lastUrl: string | undefined;
-  await page.route(COUNTRIES_API_GLOB, async (route) => {
-    count += 1;
-    lastUrl = route.request().url();
+  return interceptCountriesApi(page, async () => {
     if (delayMs > 0) {
       await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(dataset),
-    });
+    return okResponse(dataset);
   });
-  return { count: () => count, lastUrl: () => lastUrl };
 }
 
 /**
- * Intercepts the countries API and fulfils it with a non-2xx response so the
- * store enters its error state. The returned counter still tracks attempts,
- * which lets a retry test assert the request fired again.
+ * Intercepts the countries API so it fails on EVERY request with a `500`,
+ * keeping the store permanently in its error state.
+ *
+ * Use this for *static* error-state tests — rendering and AXE-auditing the
+ * error UI — where the endpoint must never recover. For the Retry-recovery
+ * flow, where the endpoint must succeed on the second attempt, use
+ * {@link mockCountriesApiFailingThenRecovering} instead.
+ *
+ * The returned counter still tracks attempts. MUST be registered BEFORE
+ * `page.goto()`.
  */
 export async function mockCountriesApiFailure(page: Page): Promise<RequestCounter> {
-  let count = 0;
-  let lastUrl: string | undefined;
-  await page.route(COUNTRIES_API_GLOB, async (route) => {
-    count += 1;
-    lastUrl = route.request().url();
-    await route.fulfill({
-      status: 500,
-      contentType: 'application/json',
-      body: JSON.stringify({ message: 'Internal Server Error' }),
-    });
-  });
-  return { count: () => count, lastUrl: () => lastUrl };
+  return interceptCountriesApi(page, () => errorResponse());
 }
 
 /**
@@ -85,8 +115,10 @@ export async function mockCountriesApiFailure(page: Page): Promise<RequestCounte
  * request fails with `500` (driving the store's error state), and every
  * subsequent request succeeds with `dataset`.
  *
- * This is exactly what a Retry test needs — load fails, the error panel
- * appears, clicking Retry re-issues the request which now recovers.
+ * Use this for the Retry-recovery flow — load fails, the error panel appears,
+ * clicking Retry re-issues the request which now recovers. For a *static*
+ * error state that never recovers (error-UI rendering and AXE audits), use
+ * {@link mockCountriesApiFailure} instead.
  *
  * MUST be registered BEFORE `page.goto()`.
  */
@@ -94,24 +126,7 @@ export async function mockCountriesApiFailingThenRecovering(
   page: Page,
   dataset: RawCountry[]
 ): Promise<RequestCounter> {
-  let count = 0;
-  let lastUrl: string | undefined;
-  await page.route(COUNTRIES_API_GLOB, async (route) => {
-    count += 1;
-    lastUrl = route.request().url();
-    if (count === 1) {
-      await route.fulfill({
-        status: 500,
-        contentType: 'application/json',
-        body: JSON.stringify({ message: 'Internal Server Error' }),
-      });
-      return;
-    }
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(dataset),
-    });
-  });
-  return { count: () => count, lastUrl: () => lastUrl };
+  return interceptCountriesApi(page, (attempt) =>
+    attempt === 1 ? errorResponse() : okResponse(dataset)
+  );
 }
