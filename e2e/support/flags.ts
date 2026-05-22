@@ -14,11 +14,11 @@ const FLAGS_GLOB = '**/flagcdn.com/**';
 
 export interface MockFlagsOptions {
   /**
-   * Country common name whose flag request should fail with `404`, to drive
-   * the card's flag-error placeholder. Matched case-insensitively against the
-   * flag URL's filename (the fixture uses lowercase country codes, e.g.
-   * `ge.svg` for Georgia), so pass the cca2-style code or country name as it
-   * appears in the URL.
+   * The flag whose request should fail with `404`, to drive the card's
+   * flag-error placeholder. Matched case-insensitively against the flag URL's
+   * filename — the fixture URLs only ever contain the 2-letter code, never the
+   * country name (e.g. `ge.svg` for Georgia). Pass that 2-letter code as it
+   * appears in the flag URL filename.
    */
   readonly failFor?: string;
 }

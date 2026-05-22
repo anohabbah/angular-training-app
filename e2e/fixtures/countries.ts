@@ -19,10 +19,11 @@
  * - Australia (AUS) → no `subregion` key → subregion "N/A" placeholder.
  * - Antarctica region record: Bouvet (BVT) → empty `languages` {} → "N/A".
  * - Bouvet (BVT) also → empty `currencies` {} → "N/A".
- * - Japan (JPN) currency JPY has a `symbol`; Bhutan (BTN) currency BTN has
- *   NO `symbol` → symbol-in-parens formatting must degrade gracefully.
- * - South Africa (ZAF) → multiple languages + multiple currencies →
- *   sorted comma-join formatting.
+ * - Japan (JPN) currency JPY has a `symbol`; Bhutan (BTN) currency BTN
+ *   (Bhutanese ngultrum) has NO `symbol` → symbol-in-parens formatting must
+ *   degrade gracefully.
+ * - Bhutan (BTN) → multiple currencies (INR + BTN) → currency sorting.
+ * - South Africa (ZAF) → multiple languages → sorted comma-join formatting.
  * - "Germany" + "Georgia" → substring search "ge" matches both.
  * - Population spread: Vatican ~825 … Japan ~125M → range filtering visibly
  *   narrows results.
@@ -101,7 +102,8 @@ export const countriesFixture: RawCountry[] = [
     currencies: { JPY: { name: 'Japanese yen', symbol: '¥' } },
     borders: [],
   },
-  // Bhutan — currency BTN has NO `symbol` → symbol-in-parens degrades.
+  // Bhutan — multiple currencies (INR + BTN) → currency sorting; currency
+  // BTN has NO `symbol` → symbol-in-parens degrades gracefully.
   {
     name: { common: 'Bhutan', official: 'Kingdom of Bhutan' },
     cca3: 'BTN',
@@ -115,10 +117,13 @@ export const countriesFixture: RawCountry[] = [
     capital: ['Thimphu'],
     population: 727145,
     languages: { dzo: 'Dzongkha' },
-    currencies: { BTN: { name: 'Bhutanese ngultrum' } },
+    currencies: {
+      INR: { name: 'Indian rupee', symbol: '₹' },
+      BTN: { name: 'Bhutanese ngultrum' },
+    },
     borders: ['CHN', 'IND'],
   },
-  // South Africa — multiple languages + multiple currencies → sorted join.
+  // South Africa — multiple languages → sorted comma-join formatting.
   {
     name: { common: 'South Africa', official: 'Republic of South Africa' },
     cca3: 'ZAF',
