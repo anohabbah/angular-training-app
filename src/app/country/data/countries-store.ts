@@ -1,6 +1,13 @@
 import { withCallState, setLoading, setLoaded, setError } from '@angular-architects/ngrx-toolkit';
 import { computed, inject } from '@angular/core';
-import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
+import {
+  patchState,
+  signalStore,
+  withComputed,
+  withHooks,
+  withMethods,
+  withState,
+} from '@ngrx/signals';
 import { entityConfig, setAllEntities, withEntities } from '@ngrx/signals/entities';
 
 import { CountryApiService } from './country-api.service';
@@ -123,5 +130,15 @@ export const CountriesStore = signalStore(
         return store.entityMap()[cca3.toUpperCase()];
       },
     };
+  }),
+
+  // The store loads itself: `onInit` runs once when the store is first
+  // instantiated, so "the load has started" is an invariant of the store's
+  // existence — no consumer has to remember to trigger it. See ADR 0009.
+  // Must be composed after `withMethods` so `loadAll` exists here.
+  withHooks({
+    onInit(store) {
+      store.loadAll();
+    },
   })
 );

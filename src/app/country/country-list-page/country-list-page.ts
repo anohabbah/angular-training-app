@@ -39,8 +39,10 @@ function toNumberOrNull(value: string | undefined): number | null {
     @if (store.error()) {
       <app-error-panel [message]="store.error()!" (retry)="store.loadAll()" />
     } @else if (store.callState() === 'init' || store.loading()) {
-      <!-- 'init' is intentionally treated as loading: the sliver between construction
-           and loadAll() setting 'loading' must never fall through to the loaded branch. -->
+      <!-- The 'init' state is effectively unreachable: the store's onInit hook
+           sets 'loading' synchronously when the store is first injected, before
+           this template renders. The check is kept as a defensive guard so the
+           branch never depends on that timing detail. -->
       <div aria-live="polite" aria-label="Loading countries">Loading…</div>
     } @else {
       @if (store.isEmpty()) {
@@ -94,10 +96,8 @@ export class CountryListPage {
   private readonly headingRef = viewChild.required<ElementRef<HTMLHeadingElement>>('heading');
 
   constructor() {
-    // Kick off the data load (idempotent).
-    this.store.loadAll();
-
     // URL → store: whenever query-param inputs change, sync to store.
+    // The dataset load is triggered by the store's own onInit hook.
     effect(() => {
       this.store.applyFilter({
         name: this.name(),

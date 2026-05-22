@@ -51,7 +51,7 @@
     "vitest": "^4.0.8"
   },
   "lint-staged": {
-    "*": "npx oxfmt . --write",
-    "*.{ts,html}": "npx oxlint . --fix"
+    "*": "pnpm exec oxfmt . --write",
+    "*.{ts,html}": "pnpm exec oxlint . --fix"
   }
 }

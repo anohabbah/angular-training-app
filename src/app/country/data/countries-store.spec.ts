@@ -15,6 +15,9 @@ describe('CountriesStore', () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
+    // Injecting the store runs its onInit hook, which issues the dataset
+    // request. Every test below therefore starts with one request already in
+    // flight; tests consume it via expectOne(API_URL_PATTERN).
     store = TestBed.inject(CountriesStore);
     httpMock = TestBed.inject(HttpTestingController);
   });
@@ -22,13 +25,28 @@ describe('CountriesStore', () => {
   afterEach(() => httpMock.verify());
 
   // ─────────────────────────────────────────────────────────────────────────
+  // onInit — the store self-initializes its load when first created
+  // ─────────────────────────────────────────────────────────────────────────
+
+  describe('onInit – self-initializing load', () => {
+    it('issues the dataset request on store creation, with no explicit loadAll call', () => {
+      // The store was injected in beforeEach. No loadAll() is called in this
+      // test — the onInit hook must have triggered the request on its own.
+      const req = httpMock.expectOne(API_URL_PATTERN);
+      expect(store.loading()).toBe(true);
+
+      req.flush([]);
+      expect(store.loaded()).toBe(true);
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────
   // 3.1  loadAll — basic happy / error / idempotent paths
+  // (the load under test is the one onInit issued)
   // ─────────────────────────────────────────────────────────────────────────
 
   describe('loadAll – success', () => {
     it('sets loading=true while the request is in flight', () => {
-      TestBed.runInInjectionContext(() => store.loadAll());
-
       expect(store.loading()).toBe(true);
       expect(store.loaded()).toBe(false);
 
@@ -42,7 +60,6 @@ describe('CountriesStore', () => {
         name: { common: 'Germany', official: 'Federal Republic of Germany' },
       });
 
-      TestBed.runInInjectionContext(() => store.loadAll());
       httpMock.expectOne(API_URL_PATTERN).flush([france, germany]);
 
       expect(store.loaded()).toBe(true);
@@ -53,7 +70,6 @@ describe('CountriesStore', () => {
     it('indexes entities by cca3', () => {
       const france = makeCountry();
 
-      TestBed.runInInjectionContext(() => store.loadAll());
       httpMock.expectOne(API_URL_PATTERN).flush([france]);
 
       expect(store.entityMap()['FRA']).toBeDefined();
@@ -63,8 +79,6 @@ describe('CountriesStore', () => {
 
   describe('loadAll – error', () => {
     it('sets error to a non-empty message on HTTP failure', () => {
-      TestBed.runInInjectionContext(() => store.loadAll());
-
       httpMock
         .expectOne(API_URL_PATTERN)
         .flush('boom', { status: 500, statusText: 'Server Error' });
@@ -77,10 +91,10 @@ describe('CountriesStore', () => {
 
   describe('loadAll – idempotent while loading', () => {
     it('does not issue a second request when already loading', () => {
-      TestBed.runInInjectionContext(() => store.loadAll());
+      // onInit already issued the first request — the store is loading.
       expect(store.loading()).toBe(true);
 
-      // Second call while in-flight — must NOT issue another request.
+      // An extra loadAll() while in-flight must NOT issue another request.
       TestBed.runInInjectionContext(() => store.loadAll());
 
       // Only one outstanding request should exist.
@@ -90,12 +104,12 @@ describe('CountriesStore', () => {
 
   describe('loadAll – idempotent when loaded', () => {
     it('does not issue a second request when already loaded', () => {
-      TestBed.runInInjectionContext(() => store.loadAll());
+      // Resolve the onInit load.
       httpMock.expectOne(API_URL_PATTERN).flush([]);
 
       expect(store.loaded()).toBe(true);
 
-      // Second call after loading completes — must NOT issue another request.
+      // loadAll() after a completed load must NOT issue another request.
       TestBed.runInInjectionContext(() => store.loadAll());
 
       httpMock.expectNone(API_URL_PATTERN);
@@ -108,21 +122,20 @@ describe('CountriesStore', () => {
 
   describe('loadAll – retry after error', () => {
     it('clears error and re-issues the request on a second loadAll call', () => {
-      // First attempt — fails.
-      TestBed.runInInjectionContext(() => store.loadAll());
+      // The onInit load fails.
       httpMock
         .expectOne(API_URL_PATTERN)
         .flush('oops', { status: 500, statusText: 'Server Error' });
 
       expect(store.error()).toBeTruthy();
 
-      // Second attempt — must re-fetch and clear the error while loading.
+      // Retry — must re-fetch and clear the error while loading.
       TestBed.runInInjectionContext(() => store.loadAll());
 
       expect(store.loading()).toBe(true);
       expect(store.error()).toBeFalsy();
 
-      // Flush the new request successfully.
+      // Flush the retry request successfully.
       httpMock.expectOne(API_URL_PATTERN).flush([makeCountry()]);
 
       expect(store.loaded()).toBe(true);
@@ -136,7 +149,7 @@ describe('CountriesStore', () => {
 
   describe('findByCode', () => {
     beforeEach(() => {
-      TestBed.runInInjectionContext(() => store.loadAll());
+      // Resolve the onInit load with a single country.
       httpMock.expectOne(API_URL_PATTERN).flush([makeCountry()]);
     });
 
@@ -159,7 +172,6 @@ describe('CountriesStore', () => {
 
   describe('regions', () => {
     it('returns distinct, sorted region values', () => {
-      TestBed.runInInjectionContext(() => store.loadAll());
       httpMock
         .expectOne(API_URL_PATTERN)
         .flush([
@@ -172,8 +184,11 @@ describe('CountriesStore', () => {
       expect(store.regions()).toEqual(['Africa', 'Americas', 'Europe']);
     });
 
-    it('is empty when no entities are loaded', () => {
+    it('is empty while the initial load is in flight', () => {
+      // onInit has issued the load; no entities exist until it resolves.
       expect(store.regions()).toEqual([]);
+
+      httpMock.expectOne(API_URL_PATTERN).flush([]);
     });
   });
 
@@ -184,7 +199,6 @@ describe('CountriesStore', () => {
 
   describe('filtered (default — no filter applied)', () => {
     it('returns all countries sorted A–Z by common name using localeCompare', () => {
-      TestBed.runInInjectionContext(() => store.loadAll());
       httpMock.expectOne(API_URL_PATTERN).flush([
         makeCountry({
           cca3: 'ZWE',
@@ -212,13 +226,15 @@ describe('CountriesStore', () => {
   // ─────────────────────────────────────────────────────────────────────────
 
   describe('isEmpty / hasData', () => {
-    it('isEmpty=true and hasData=false before any load', () => {
+    it('isEmpty=true and hasData=false while the initial load is in flight', () => {
+      // onInit has issued the load; no entities exist until it resolves.
       expect(store.isEmpty()).toBe(true);
       expect(store.hasData()).toBe(false);
+
+      httpMock.expectOne(API_URL_PATTERN).flush([]);
     });
 
     it('isEmpty=false and hasData=true after load', () => {
-      TestBed.runInInjectionContext(() => store.loadAll());
       httpMock.expectOne(API_URL_PATTERN).flush([makeCountry()]);
 
       expect(store.isEmpty()).toBe(false);
@@ -259,7 +275,6 @@ describe('CountriesStore', () => {
     const brazil = sharedBrazil;
 
     beforeEach(() => {
-      TestBed.runInInjectionContext(() => store.loadAll());
       httpMock.expectOne(API_URL_PATTERN).flush([france, germany, brazil]);
     });
 
@@ -339,7 +354,6 @@ describe('CountriesStore', () => {
 
   describe('filtered – AND-combination', () => {
     it('applies all three filters simultaneously', () => {
-      TestBed.runInInjectionContext(() => store.loadAll());
       httpMock.expectOne(API_URL_PATTERN).flush([sharedFrance, sharedGermany, sharedBrazil]);
 
       // name contains 'rance' AND region is 'Europe' AND population <= 70M

@@ -148,8 +148,7 @@ export class CountryDetailPage {
   });
 
   constructor() {
-    // Kick off data load (idempotent — no-op if already loading/loaded).
-    this.store.loadAll();
+    // The dataset load is triggered by the store's own onInit hook.
 
     // Focus management: focus the <h1> whenever cca3 changes (initial load + border hops).
     // afterRenderEffect runs after Angular updates the DOM, so the heading exists.
