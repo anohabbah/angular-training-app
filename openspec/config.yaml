@@ -51,8 +51,10 @@ context: |
 
   Testing & TDD: all implementation MUST follow the /tdd skill
   (red-green-refactor) — write a failing test, make it pass, then refactor.
-  Tests run with Vitest via `pnpm test`. UI changes must include an
-  accessibility verification step (AXE / WCAG AA).
+  Behaviour is verified by e2e tests (Playwright, `e2e/`); unit tests
+  (Vitest browser mode, `src/**/*.spec.ts`) cover module contracts and
+  layout/responsive-geometry. The same behaviour is not tested at both
+  layers. See docs/adr/0010-e2e-primary-layer-for-behaviour.md.
 
 # Per-artifact rules (optional)
 rules:
@@ -67,10 +69,10 @@ rules:
   specs:
     - Keep specs implementation-agnostic — describe observable behavior (what the user sees and does), not signals, component names, or file structure (those belong in design)
     - Give every requirement at least one #### Scenario with concrete WHEN/THEN steps, covering edge, error, and empty states — not just the happy path
-    - Phrase each scenario so it maps directly to a Vitest test case, so the tasks artifact can start each task from that failing test
+    - Phrase each scenario so it maps directly to an e2e test (Playwright); or to a unit test for module contracts and layout/responsive-geometry per ADR-0010 — so the tasks artifact can start each task from that failing test
     - For UI behavior requirements, include explicit accessibility acceptance scenarios — keyboard operation, focus management, and AXE / WCAG AA
   tasks:
     - Load the /tdd skill before drafting — it is the authoritative source for the red-green-refactor task ordering this artifact must reflect
-    - Order tasks so each starts with its failing test (per the TDD workflow in context)
+    - Order tasks so each starts with its failing test (per the TDD workflow in context): a failing e2e test for behaviour scenarios, or a failing unit test for module contracts/geometry per ADR-0010
     - Note that Angular code-generation tasks are performed with the angular-developer skill loaded (per context)
     - Any task that runs a shell command MUST use the canonical forms in the .claude/CLAUDE.md "Commands" section (pnpm + Angular builders) — reference that section rather than restating the commands; never npx, tsc, or the bare vitest CLI
