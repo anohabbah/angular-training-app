@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 
 import { countriesFixture } from './fixtures/countries';
 import { expectNoAxeViolations } from './support/axe';
@@ -24,12 +24,11 @@ import { mockFlags } from './support/flags';
  */
 
 /** A row paragraph on the detail page located by its `<strong>` label. */
-const row = (page: import('@playwright/test').Page, label: string) =>
+const row = (page: Page, label: string) =>
   page.locator('p').filter({ has: page.getByText(label, { exact: true }) });
 
 /** The "Bordering countries" section. */
-const borderSection = (page: import('@playwright/test').Page) =>
-  page.getByRole('region', { name: 'Bordering countries' });
+const borderSection = (page: Page) => page.getByRole('region', { name: 'Bordering countries' });
 
 test.describe('country detail', () => {
   test.beforeEach(async ({ page }) => {
