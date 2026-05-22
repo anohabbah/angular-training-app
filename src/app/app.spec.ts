@@ -20,6 +20,9 @@ describe('App', () => {
     fixture?.nativeElement?.remove();
   });
 
+  // Toolbar title, router outlet, and the absence of the scaffolded
+  // sidenav/menu button are covered by e2e/app-shell.spec.ts. Only the
+  // <main> padding (geometry) remains here.
   it('gives <main> padding so page content does not touch the viewport edges', () => {
     document.body.appendChild(fixture.nativeElement);
     fixture.detectChanges();
@@ -31,20 +34,5 @@ describe('App', () => {
     expect(parseFloat(styles.paddingRight)).toBeGreaterThan(0);
     expect(parseFloat(styles.paddingBottom)).toBeGreaterThan(0);
     expect(parseFloat(styles.paddingLeft)).toBeGreaterThan(0);
-  });
-
-  it('renders a toolbar titled "Country Explorer"', () => {
-    const toolbar = fixture.nativeElement.querySelector('mat-toolbar');
-    expect(toolbar).not.toBeNull();
-    expect(toolbar.textContent).toContain('Country Explorer');
-  });
-
-  it('renders a router outlet for the routed pages', () => {
-    expect(fixture.nativeElement.querySelector('router-outlet')).not.toBeNull();
-  });
-
-  it('no longer renders the scaffolded sidenav or menu button', () => {
-    expect(fixture.nativeElement.querySelector('mat-sidenav')).toBeNull();
-    expect(fixture.nativeElement.querySelector('button')).toBeNull();
   });
 });
