@@ -1,0 +1,37 @@
+graph TD
+  app["app/ (shell)"]
+
+  subgraph FEAT["features/country"]
+    fcl["feature-country-list"]
+    fcd["feature-country-detail"]
+  end
+
+  subgraph UI["ui/"]
+    uic["ui/country<br/>country-card · filter-bar"]
+    uis["ui/shared<br/>error-panel"]
+  end
+
+  da["data-access/country<br/>store · api · fixtures"]
+  util["util/country<br/>schema + Country type"]
+
+  app --> fcl
+  app --> fcd
+  fcl --> uic
+  fcl --> uis
+  fcl --> da
+  fcd --> uic
+  fcd --> uis
+  fcd --> da
+  uic --> util
+  da --> util
+
+  classDef appL fill:#e3f2fd,stroke:#1565c0
+  classDef featL fill:#e8f5e9,stroke:#2e7d32
+  classDef uiL fill:#fff3e0,stroke:#ef6c00
+  classDef daL fill:#fce4ec,stroke:#ad1457
+  classDef utilL fill:#f3e5f5,stroke:#6a1b9a
+  class app appL
+  class fcl,fcd featL
+  class uic,uis uiL
+  class da daL
+  class util utilL
