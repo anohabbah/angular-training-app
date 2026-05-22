@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { countriesFixture } from './fixtures/countries';
 import { mockCountriesApi, mockCountriesApiFailingThenRecovering } from './support/countries-api';
 import { mockFlags } from './support/flags';
+import { countriesGrid } from './support/grid';
 
 /**
  * Phase 3 — country-data: the dataset's HTTP lifecycle as observed through the
@@ -21,7 +22,7 @@ test.describe('country data lifecycle', () => {
     await page.goto('/countries');
 
     // The grid renders, proving the dataset loaded.
-    const grid = page.getByRole('list', { name: 'Countries list' });
+    const grid = countriesGrid(page);
     await expect(grid.locator('app-country-card')).toHaveCount(countriesFixture.length);
 
     // Exactly one request hit the endpoint.
@@ -42,7 +43,7 @@ test.describe('country data lifecycle', () => {
     await mockFlags(page);
 
     await page.goto('/countries');
-    await expect(page.getByRole('list', { name: 'Countries list' })).toBeVisible();
+    await expect(countriesGrid(page)).toBeVisible();
     expect(api.count()).toBe(1);
 
     // In-app navigation to a detail route — the singleton store persists, so
@@ -65,11 +66,11 @@ test.describe('country data lifecycle', () => {
     // While loading, the polite live region is visible and the grid is not.
     const loading = page.getByLabel('Loading countries');
     await expect(loading).toBeVisible();
-    await expect(page.getByRole('list', { name: 'Countries list' })).toHaveCount(0);
+    await expect(countriesGrid(page)).toHaveCount(0);
 
     // Once the response lands, the indicator is replaced by the grid.
     await expect(loading).toHaveCount(0);
-    await expect(page.getByRole('list', { name: 'Countries list' })).toBeVisible();
+    await expect(countriesGrid(page)).toBeVisible();
   });
 
   test('shows an error panel (role="alert") when the load fails', async ({ page }) => {
@@ -84,7 +85,7 @@ test.describe('country data lifecycle', () => {
     await expect(page.getByRole('alert')).toContainText('Failed to load countries');
 
     // No grid while in error.
-    await expect(page.getByRole('list', { name: 'Countries list' })).toHaveCount(0);
+    await expect(countriesGrid(page)).toHaveCount(0);
   });
 
   test('Retry re-issues the request and recovers', async ({ page }) => {
@@ -101,7 +102,7 @@ test.describe('country data lifecycle', () => {
     await page.getByRole('button', { name: 'Retry' }).click();
 
     // The grid renders and the error panel is gone.
-    await expect(page.getByRole('list', { name: 'Countries list' })).toBeVisible();
+    await expect(countriesGrid(page)).toBeVisible();
     await expect(page.getByRole('alert')).toHaveCount(0);
 
     // The retry fired a second request.

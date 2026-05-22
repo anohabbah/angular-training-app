@@ -1,9 +1,10 @@
 import { type Page, expect, test } from '@playwright/test';
 
-import { type RawCountry, countriesFixture } from './fixtures/countries';
+import { countriesFixture } from './fixtures/countries';
 import { expectNoAxeViolations } from './support/axe';
 import { mockCountriesApi } from './support/countries-api';
 import { mockFlags } from './support/flags';
+import { SORTED_COMMON_NAMES, cardHeadings, countriesGrid } from './support/grid';
 
 /**
  * Phase 5 — country-filter: the filter bar and URL-driven filtering observed
@@ -17,12 +18,6 @@ import { mockFlags } from './support/flags';
  * hook fires `loadAll()` as soon as the store is first injected.
  */
 
-/** The fixture's `RawCountry` is intentionally loose — narrow to the name. */
-const commonName = (raw: RawCountry): string => (raw.name as { common: string }).common;
-
-/** Fixture common names sorted A–Z — the grid's render order. */
-const SORTED_COMMON_NAMES = countriesFixture.map(commonName).sort((a, b) => a.localeCompare(b));
-
 /**
  * Distinct fixture regions sorted via `localeCompare` — the store's `regions`
  * computed order: Africa, Americas, Antarctic, Asia, Europe, Oceania.
@@ -30,10 +25,6 @@ const SORTED_COMMON_NAMES = countriesFixture.map(commonName).sort((a, b) => a.lo
 const SORTED_REGIONS = [...new Set(countriesFixture.map((c) => c.region as string))].sort((a, b) =>
   a.localeCompare(b)
 );
-
-/** The grid's card headings, top-to-bottom. */
-const cardHeadings = (page: Page) =>
-  page.getByRole('list', { name: 'Countries list' }).getByRole('heading', { level: 3 });
 
 /** Selects a region by opening the mat-select overlay and clicking an option. */
 async function selectRegion(page: Page, regionName: string): Promise<void> {
@@ -123,7 +114,7 @@ test.describe('country filter', () => {
     await mockFlags(page);
 
     await page.goto('/countries');
-    await expect(page.getByRole('list', { name: 'Countries list' })).toBeVisible();
+    await expect(countriesGrid(page)).toBeVisible();
     expect(api.count()).toBe(1);
 
     // Apply filters across every dimension — all client-side.
@@ -176,7 +167,7 @@ test.describe('country filter', () => {
     // /countries is the first navigation, so the only prior history entry is
     // the blank start page.
     await page.goto('/countries');
-    await expect(page.getByRole('list', { name: 'Countries list' })).toBeVisible();
+    await expect(countriesGrid(page)).toBeVisible();
 
     // Apply several filters across dimensions — each navigates with
     // replaceUrl: true, so none of them PUSH a new history entry.

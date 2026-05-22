@@ -1,9 +1,10 @@
-import { type Page, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { type RawCountry, countriesFixture } from './fixtures/countries';
+import { countriesFixture } from './fixtures/countries';
 import { expectNoAxeViolations } from './support/axe';
 import { mockCountriesApi, mockCountriesApiFailure } from './support/countries-api';
 import { mockFlags } from './support/flags';
+import { SORTED_COMMON_NAMES, cardFor, countriesGrid } from './support/grid';
 
 /**
  * Phase 4 — country-list: the card grid as observed through the served app.
@@ -17,21 +18,6 @@ import { mockFlags } from './support/flags';
  * hook fires `loadAll()` as soon as the store is first injected.
  */
 
-/** The fixture's `RawCountry` is intentionally loose — narrow to the name. */
-const commonName = (raw: RawCountry): string => (raw.name as { common: string }).common;
-
-/**
- * Fixture common names sorted A–Z — the grid's expected render order.
- * `localeCompare` matches the store's `filtered` sort.
- */
-const SORTED_COMMON_NAMES = countriesFixture.map(commonName).sort((a, b) => a.localeCompare(b));
-
-/** A country card located by its level-3 heading (the common name). */
-const cardFor = (page: Page, name: string) =>
-  page.locator('app-country-card').filter({
-    has: page.getByRole('heading', { level: 3, name, exact: true }),
-  });
-
 test.describe('country list grid', () => {
   test.beforeEach(async ({ page }) => {
     await mockCountriesApi(page, countriesFixture);
@@ -41,7 +27,7 @@ test.describe('country list grid', () => {
   test('renders one card per fixture country, sorted A–Z by common name', async ({ page }) => {
     await page.goto('/countries');
 
-    const grid = page.getByRole('list', { name: 'Countries list' });
+    const grid = countriesGrid(page);
     await expect(grid.locator('app-country-card')).toHaveCount(countriesFixture.length);
 
     // The card headings, read top-to-bottom, are the fixture names sorted A–Z.
@@ -130,7 +116,7 @@ test.describe('full-page AXE audits', () => {
     await mockFlags(page);
 
     await page.goto('/countries');
-    await expect(page.getByRole('list', { name: 'Countries list' })).toBeVisible();
+    await expect(countriesGrid(page)).toBeVisible();
 
     await expectNoAxeViolations(page);
   });
