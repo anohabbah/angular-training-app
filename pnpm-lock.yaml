@@ -66,6 +66,9 @@ importers:
       '@angular/compiler-cli':
         specifier: ^22.0.0-next.0
         version: 22.0.0-rc.1(@angular/compiler@22.0.0-rc.1)(typescript@6.0.3)
+      '@playwright/test':
+        specifier: 1.60.0
+        version: 1.60.0
       '@tailwindcss/postcss':
         specifier: ^4.1.12
         version: 4.3.0
@@ -99,6 +102,9 @@ importers:
       playwright:
         specifier: ^1.60.0
         version: 1.60.0
+      playwright-ng-schematics:
+        specifier: 21.1.0
+        version: 21.1.0(@angular-devkit/architect@0.2200.0-rc.0(chokidar@5.0.0))(@angular-devkit/core@22.0.0-rc.0(chokidar@5.0.0))(@angular-devkit/schematics@22.0.0-rc.0(chokidar@5.0.0))
       postcss:
         specifier: ^8.5.3
         version: 8.5.15
@@ -1597,6 +1603,11 @@ packages:
     resolution: {integrity: sha512-tmmZ3lQxAe/k/+rNnXQRawJ4NjxO2hqiOLTHvWchtGZULp4RyFeh6aU4XdOYBFe2KE1oShQTv4AblOs2iOrNnQ==}
     engines: {node: '>= 10.0.0'}
 
+  '@playwright/test@1.60.0':
+    resolution: {integrity: sha512-O71yZIbAh/PxDMNGns37GHBIfrVkEVyn+AXyIa5dOTfb4/xNvRWV+Vv/NMbNCtODB/pO7vLlF2OTmMVLhmr7Ag==}
+    engines: {node: '>=18'}
+    hasBin: true
+
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
 
@@ -2926,6 +2937,13 @@ packages:
     resolution: {integrity: sha512-9bW6zvX/m0lEbgTKJ6YppOKx8H3VOPBMOCFh2irXFOT4BbHgrx5hPjwJYLT40Lu+4qtD36qKc/Hn56StUW57IA==}
     engines: {node: '>=18'}
     hasBin: true
+
+  playwright-ng-schematics@21.1.0:
+    resolution: {integrity: sha512-8yD44JAzSFMY5nOrT5VzX7zsAOolbwH2TG8kEa8EYg10bq0CwHRfJeeAAIAwHZisRIVLyUOyd7m4KfSFsYSfFg==}
+    peerDependencies:
+      '@angular-devkit/architect': '>= 0.2100.0 < 0.2200.0'
+      '@angular-devkit/core': ^21.0.0
+      '@angular-devkit/schematics': ^21.0.0
 
   playwright@1.60.0:
     resolution: {integrity: sha512-hheHdokM8cdqCb0lcE3s+zT4t4W+vvjpGxsZlDnikarzx8tSzMebh3UiFtgqwFwnTnjYQcsyMF8ei2mCO/tpeA==}
@@ -4597,6 +4615,10 @@ snapshots:
       '@parcel/watcher-win32-x64': 2.5.6
     optional: true
 
+  '@playwright/test@1.60.0':
+    dependencies:
+      playwright: 1.60.0
+
   '@polka/url@1.0.0-next.29': {}
 
   '@rollup/rollup-android-arm-eabi@4.60.2':
@@ -6006,6 +6028,12 @@ snapshots:
   pkce-challenge@5.0.1: {}
 
   playwright-core@1.60.0: {}
+
+  playwright-ng-schematics@21.1.0(@angular-devkit/architect@0.2200.0-rc.0(chokidar@5.0.0))(@angular-devkit/core@22.0.0-rc.0(chokidar@5.0.0))(@angular-devkit/schematics@22.0.0-rc.0(chokidar@5.0.0)):
+    dependencies:
+      '@angular-devkit/architect': 0.2200.0-rc.0(chokidar@5.0.0)
+      '@angular-devkit/core': 22.0.0-rc.0(chokidar@5.0.0)
+      '@angular-devkit/schematics': 22.0.0-rc.0(chokidar@5.0.0)
 
   playwright@1.60.0:
     dependencies:
