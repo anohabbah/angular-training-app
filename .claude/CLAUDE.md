@@ -86,4 +86,4 @@ This is a **pnpm + Angular CLI** project. Every command runs through `pnpm` and 
 - Follow test-driven development (red-green-refactor) for every feature and bugfix: write a failing test first, watch it fail, make it pass with the minimal change, then refactor. Use the `tdd` skill.
 - Run tests with the commands in the **Commands** section above — `pnpm test`, never the bare `vitest` CLI.
 - UI changes MUST include an accessibility check (AXE / WCAG AA).
-- Behaviour is tested with e2e tests (Playwright, `e2e/`); unit tests (Vitest browser mode, `src/**/*.spec.ts`) cover only a module's own contract not exercised through the UI, plus layout/responsive-geometry. No behaviour is tested at both layers. See `docs/adr/0010-e2e-primary-layer-for-behaviour.md`.
+- Behaviour is tested with e2e tests (Playwright, `e2e/`); unit tests (Vitest browser mode, `src/**/*.spec.ts`) cover only a module's public contract not exercised through the UI, plus layout/responsive-geometry. No behaviour is tested at both layers. See `docs/adr/0010-e2e-primary-layer-for-behaviour.md`.
