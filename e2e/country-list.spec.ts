@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 
-import { countriesFixture } from './fixtures/countries';
+import { type RawCountry, countriesFixture } from './fixtures/countries';
 import { expectNoAxeViolations } from './support/axe';
 import { mockCountriesApi, mockCountriesApiFailure } from './support/countries-api';
 import { mockFlags } from './support/flags';
@@ -17,20 +17,20 @@ import { mockFlags } from './support/flags';
  * hook fires `loadAll()` as soon as the store is first injected.
  */
 
-/** Fixture countries sorted A–Z by common name — the grid's expected order. */
-const SORTED_COMMON_NAMES = [
-  'Australia',
-  'Bhutan',
-  'Bouvet Island',
-  'Brazil',
-  'France',
-  'Georgia',
-  'Germany',
-  'Iceland',
-  'Japan',
-  'South Africa',
-  'Vatican City',
-];
+/** The fixture's `RawCountry` is intentionally loose — narrow to the name. */
+const commonName = (raw: RawCountry): string => (raw.name as { common: string }).common;
+
+/**
+ * Fixture common names sorted A–Z — the grid's expected render order.
+ * `localeCompare` matches the store's `filtered` sort.
+ */
+const SORTED_COMMON_NAMES = countriesFixture.map(commonName).sort((a, b) => a.localeCompare(b));
+
+/** A country card located by its level-3 heading (the common name). */
+const cardFor = (page: Page, name: string) =>
+  page.locator('app-country-card').filter({
+    has: page.getByRole('heading', { level: 3, name, exact: true }),
+  });
 
 test.describe('country list grid', () => {
   test.beforeEach(async ({ page }) => {
@@ -52,9 +52,7 @@ test.describe('country list grid', () => {
     await page.goto('/countries');
 
     // France: capital Paris, region Europe, population 67,391,582.
-    const france = page
-      .locator('app-country-card')
-      .filter({ has: page.getByRole('heading', { level: 3, name: 'France', exact: true }) });
+    const france = cardFor(page, 'France');
 
     // The flag image renders with non-empty alt text.
     const flag = france.getByRole('img');
@@ -71,27 +69,21 @@ test.describe('country list grid', () => {
     await page.goto('/countries');
 
     // France has a non-empty flags.alt → exposed verbatim as the image alt.
-    const france = page
-      .locator('app-country-card')
-      .filter({ has: page.getByRole('heading', { level: 3, name: 'France', exact: true }) });
+    const france = cardFor(page, 'France');
     await expect(france.getByRole('img')).toHaveAttribute(
       'alt',
       'The flag of France has three equal vertical bands of blue, white and red.'
     );
 
     // Georgia has flags.alt === '' → falls back to "Flag of {common name}".
-    const georgia = page
-      .locator('app-country-card')
-      .filter({ has: page.getByRole('heading', { level: 3, name: 'Georgia', exact: true }) });
+    const georgia = cardFor(page, 'Georgia');
     await expect(georgia.getByRole('img')).toHaveAttribute('alt', 'Flag of Georgia');
   });
 
   test('activating a card navigates to /countries/:cca3', async ({ page }) => {
     await page.goto('/countries');
 
-    const france = page
-      .locator('app-country-card')
-      .filter({ has: page.getByRole('heading', { level: 3, name: 'France', exact: true }) });
+    const france = cardFor(page, 'France');
     await france.getByRole('link').click();
 
     // France's cca3 is FRA.
@@ -102,14 +94,13 @@ test.describe('country list grid', () => {
 
 test('a flag that 404s falls back to the neutral placeholder', async ({ page }) => {
   await mockCountriesApi(page, countriesFixture);
-  // Georgia's flag URL filename is `ge.svg` / `ge.png` → fail it.
+  // `'ge'` is matched as a substring of the flag URL; it is unique among the
+  // current fixture's flag filenames, so only Georgia's flag (ge.svg/ge.png) 404s.
   await mockFlags(page, { failFor: 'ge' });
 
   await page.goto('/countries');
 
-  const georgia = page
-    .locator('app-country-card')
-    .filter({ has: page.getByRole('heading', { level: 3, name: 'Georgia', exact: true }) });
+  const georgia = cardFor(page, 'Georgia');
 
   // The <img> is replaced by the placeholder div (role="img").
   await expect(georgia.locator('[data-testid="flag-placeholder"]')).toBeVisible();
@@ -117,9 +108,7 @@ test('a flag that 404s falls back to the neutral placeholder', async ({ page }) 
   await expect(georgia.locator('img')).toHaveCount(0);
 
   // A country whose flag did NOT fail still renders a real <img>.
-  const france = page
-    .locator('app-country-card')
-    .filter({ has: page.getByRole('heading', { level: 3, name: 'France', exact: true }) });
+  const france = cardFor(page, 'France');
   await expect(france.locator('img')).toBeVisible();
   await expect(france.locator('[data-testid="flag-placeholder"]')).toHaveCount(0);
 });
@@ -148,7 +137,7 @@ test.describe('full-page AXE audits', () => {
 
   test('loading state passes axe', async ({ page }) => {
     // A deliberate latency keeps the loading UI on screen for the audit.
-    await mockCountriesApi(page, countriesFixture, { delayMs: 3000 });
+    await mockCountriesApi(page, countriesFixture, { delayMs: 1000 });
     await mockFlags(page);
 
     await page.goto('/countries');
