@@ -72,9 +72,9 @@ test.describe('country detail', () => {
   });
 
   test('renders multiple languages comma-joined in sorted order', async ({ page }) => {
-    // South Africa: { afr: Afrikaans, eng: English, zul: Zulu } → the values
-    // comma-joined. The `localeCompare` sort itself is proven independently by
-    // the currency test, whose Bhutan fixture is genuinely out of source order.
+    // South Africa's `languages` map is in non-sorted insertion order
+    // ({ zul: Zulu, afr: Afrikaans, eng: English }), so this assertion only
+    // passes if `languagesDisplay` genuinely `localeCompare`-sorts the values.
     await page.goto('/countries/ZAF');
 
     await expect(page.getByRole('heading', { level: 1, name: 'South Africa' })).toBeVisible();

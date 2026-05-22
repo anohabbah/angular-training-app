@@ -23,7 +23,9 @@
  *   (Bhutanese ngultrum) has NO `symbol` → symbol-in-parens formatting must
  *   degrade gracefully.
  * - Bhutan (BTN) → multiple currencies (INR + BTN) → currency sorting.
- * - South Africa (ZAF) → multiple languages → sorted comma-join formatting.
+ * - South Africa (ZAF) → multiple languages → sorted comma-join formatting;
+ *   ZAF's `languages` map is intentionally in non-sorted insertion order
+ *   (zul, afr, eng) so the `localeCompare` sort is genuinely exercised.
  * - "Germany" + "Georgia" → substring search "ge" matches both.
  * - Population spread: Vatican ~825 … Japan ~125M → range filtering visibly
  *   narrows results.
@@ -124,6 +126,8 @@ export const countriesFixture: RawCountry[] = [
     borders: ['CHN', 'IND'],
   },
   // South Africa — multiple languages → sorted comma-join formatting.
+  // `languages` is in non-sorted insertion order (zul, afr, eng) so the
+  // detail page's `localeCompare` sort is genuinely exercised.
   {
     name: { common: 'South Africa', official: 'Republic of South Africa' },
     cca3: 'ZAF',
@@ -136,7 +140,7 @@ export const countriesFixture: RawCountry[] = [
     subregion: 'Southern Africa',
     capital: ['Pretoria', 'Bloemfontein', 'Cape Town'],
     population: 59308690,
-    languages: { afr: 'Afrikaans', eng: 'English', zul: 'Zulu' },
+    languages: { zul: 'Zulu', afr: 'Afrikaans', eng: 'English' },
     currencies: { ZAR: { name: 'South African rand', symbol: 'R' } },
     borders: ['BWA', 'LSO', 'MOZ', 'NAM', 'SWZ', 'ZWE'],
   },
