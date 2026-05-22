@@ -68,8 +68,7 @@
             "browsers": ["chromium"],
             "coverage": true,
             "setupFiles": ["src/test-setup.ts"],
-            "include": ["src/**/*.spec.ts"],
-            "runnerConfig": true
+            "include": ["src/**/*.spec.ts"]
           }
         }
       }
