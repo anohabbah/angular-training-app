@@ -1,5 +1,6 @@
 import { withCallState, setLoading, setLoaded, setError } from '@angular-architects/ngrx-toolkit';
 import { computed, inject } from '@angular/core';
+import { tapResponse } from '@ngrx/operators';
 import {
   patchState,
   signalStore,
@@ -9,6 +10,8 @@ import {
   withState,
 } from '@ngrx/signals';
 import { entityConfig, setAllEntities, withEntities } from '@ngrx/signals/entities';
+import { rxMethod } from '@ngrx/signals/rxjs-interop';
+import { exhaustMap, filter, pipe, tap } from 'rxjs';
 
 import { CountryApiService } from './country-api.service';
 import { Country } from './country.schema';
@@ -94,28 +97,36 @@ export const CountriesStore = signalStore(
 
     return {
       /**
-       * Idempotent load — returns immediately when already loading or loaded.
-       * Re-fetches after an error (no separate retry method).
+       * Idempotent load — skips when already loading or loaded; init and error
+       * fall through (init → onInit hook, error → Retry button). Re-fetches
+       * after an error (no separate retry method).
        */
-      loadAll(): void {
-        const state = store.callState();
-        if (state === 'loading' || state === 'loaded') return;
-
-        patchState(store, setLoading());
-
-        // No explicit unsubscription needed: the store is root-scoped
-        // (`providedIn: 'root'`) and HttpClient observables complete after a
-        // single emission, so the subscription tears itself down automatically.
-        api.fetchAll().subscribe({
-          next: (countries) => {
-            patchState(store, setAllEntities(countries, countryConfig), setLoaded());
-          },
-          error: (err: unknown) => {
-            const message = err instanceof Error ? err.message : 'Failed to load countries';
-            patchState(store, setError(message));
-          },
-        });
-      },
+      loadAll: rxMethod<void>(
+        pipe(
+          // Skips loading and loaded; init and error fall through.
+          filter(() => {
+            const s = store.callState();
+            return s !== 'loading' && s !== 'loaded';
+          }),
+          tap(() => patchState(store, setLoading())),
+          exhaustMap(() =>
+            // tapResponse handles next/error INSIDE the inner observable, so an
+            // HTTP error never reaches the rxMethod source — it stays alive so
+            // Retry can re-trigger. Hoisting tapResponse out of exhaustMap
+            // would silently break Retry.
+            api.fetchAll().pipe(
+              tapResponse({
+                next: (countries) => {
+                  patchState(store, setAllEntities(countries, countryConfig), setLoaded());
+                },
+                error: () => {
+                  patchState(store, setError('Failed to load countries'));
+                },
+              })
+            )
+          )
+        )
+      ),
 
       /** Updates all four filter fields atomically. */
       applyFilter(filter: FilterState): void {
