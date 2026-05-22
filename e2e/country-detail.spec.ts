@@ -71,8 +71,10 @@ test.describe('country detail', () => {
     await expect(row(page, 'Currencies:')).toContainText('Bhutanese ngultrum, Indian rupee (₹)');
   });
 
-  test('renders multiple languages sorted and comma-joined', async ({ page }) => {
-    // South Africa: { afr: Afrikaans, eng: English, zul: Zulu }.
+  test('renders multiple languages comma-joined in sorted order', async ({ page }) => {
+    // South Africa: { afr: Afrikaans, eng: English, zul: Zulu } → the values
+    // comma-joined. The `localeCompare` sort itself is proven independently by
+    // the currency test, whose Bhutan fixture is genuinely out of source order.
     await page.goto('/countries/ZAF');
 
     await expect(page.getByRole('heading', { level: 1, name: 'South Africa' })).toBeVisible();
