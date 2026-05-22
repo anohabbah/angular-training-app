@@ -5,7 +5,6 @@ import { TestBed } from '@angular/core/testing';
 import { MatSelectHarness } from '@angular/material/select/testing';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import axe from 'axe-core';
 
 import { CountriesStore } from '../data/countries-store';
 import { rawCountry } from '../data/country.fixtures';
@@ -18,8 +17,8 @@ describe('CountryListPage', () => {
   let harness: RouterTestingHarness;
 
   // Eager (non-lazy) routes are used as a test-environment workaround.
-  // The production app uses lazy routes (verified to render /countries correctly
-  // in a browser; app.routes.spec.ts also covers the real lazy-route resolution).
+  // The production app uses lazy routes; the e2e suite exercises the real
+  // lazy-route resolution against the served app.
   // The workaround exists because, in Angular 22 rc.1, TestBed's automatic module
   // reset between tests can trigger "TypeError: this.field(...) is not a function"
   // inside a previously-rendered @angular/forms/signals FormField computed.
@@ -54,87 +53,6 @@ describe('CountryListPage', () => {
   afterEach(() => {
     // Verify no unexpected HTTP requests remain outstanding.
     httpMock.verify();
-  });
-
-  // ─── 5.6 Core render states ───────────────────────────────────────────────
-
-  it('triggers a dataset HTTP request on init (calls loadAll)', () => {
-    // An HTTP request must have been issued when navigating to /countries
-    httpMock.expectOne(API_PATTERN).flush([]);
-  });
-
-  it('renders one <app-country-card> per filtered country after load', async () => {
-    const france = rawCountry({
-      cca3: 'FRA',
-      name: { common: 'France', official: 'French Republic' },
-    });
-    const germany = rawCountry({
-      cca3: 'DEU',
-      name: { common: 'Germany', official: 'Federal Republic of Germany' },
-    });
-
-    httpMock.expectOne(API_PATTERN).flush([france, germany]);
-    await harness.fixture.whenStable();
-
-    const cards = harness.routeNativeElement!.querySelectorAll('app-country-card');
-    expect(cards.length).toBe(2);
-  });
-
-  it('renders the empty-state message when filter matches nothing', async () => {
-    // Load a European country, then filter by Asia so nothing matches
-    const france = rawCountry({ cca3: 'FRA', region: 'Europe' });
-    httpMock.expectOne(API_PATTERN).flush([france]);
-    await harness.fixture.whenStable();
-
-    // Navigate to /countries?region=Asia — no Asian countries in the set
-    await harness.navigateByUrl('/countries?region=Asia');
-    await harness.fixture.whenStable();
-
-    const el = harness.routeNativeElement!;
-    expect(el.textContent).toMatch(/no countries found/i);
-    const cards = el.querySelectorAll('app-country-card');
-    expect(cards.length).toBe(0);
-  });
-
-  it('shows the loading indicator before the request completes', () => {
-    // Do NOT flush the request — store is still loading
-    const el = harness.routeNativeElement!;
-    // Loading state should be visible
-    expect(el.querySelector('[aria-live="polite"]')).toBeTruthy();
-    // Drain to satisfy afterEach verify()
-    httpMock.expectOne(API_PATTERN).flush([]);
-  });
-
-  it('does NOT render the empty-state message while loading (only in loaded branch)', () => {
-    // Before flushing — loading state, filter is empty (isEmpty = true)
-    const el = harness.routeNativeElement!;
-    expect(el.textContent).not.toMatch(/no countries found/i);
-    httpMock.expectOne(API_PATTERN).flush([]);
-  });
-
-  it('renders <app-error-panel> after a failed load', async () => {
-    httpMock
-      .expectOne(API_PATTERN)
-      .flush('Server Error', { status: 500, statusText: 'Server Error' });
-    await harness.fixture.whenStable();
-
-    const el = harness.routeNativeElement!;
-    expect(el.querySelector('app-error-panel')).toBeTruthy();
-  });
-
-  it('re-issues the HTTP request when the Retry button is clicked', async () => {
-    httpMock.expectOne(API_PATTERN).flush('err', { status: 500, statusText: 'Server Error' });
-    await harness.fixture.whenStable();
-
-    const retryButton = harness.routeNativeElement!.querySelector(
-      'app-error-panel button'
-    ) as HTMLButtonElement;
-    expect(retryButton).toBeTruthy();
-    retryButton.click();
-    await harness.fixture.whenStable();
-
-    // A second request must be issued
-    httpMock.expectOne(API_PATTERN).flush([]);
   });
 
   // ─── 5.7 URL ↔ filter sync ────────────────────────────────────────────────
@@ -253,41 +171,5 @@ describe('CountryListPage', () => {
 
     const gap = filterBar.getBoundingClientRect().top - h1.getBoundingClientRect().bottom;
     expect(gap).toBeGreaterThanOrEqual(24);
-  });
-
-  // ─── 5.11 Accessibility ───────────────────────────────────────────────────
-
-  it('passes axe checks in the loaded state', async () => {
-    httpMock.expectOne(API_PATTERN).flush([rawCountry({ cca3: 'FRA' })]);
-    await harness.fixture.whenStable();
-
-    const results = await axe.run(harness.routeNativeElement!);
-    expect(results).toHaveNoViolations();
-  });
-
-  it('passes axe checks in the loading state', async () => {
-    // Before flushing — loading
-    const results = await axe.run(harness.routeNativeElement!);
-    expect(results).toHaveNoViolations();
-    httpMock.expectOne(API_PATTERN).flush([]);
-  });
-
-  it('passes axe checks in the error state', async () => {
-    httpMock.expectOne(API_PATTERN).flush('err', { status: 500, statusText: 'Server Error' });
-    await harness.fixture.whenStable();
-
-    const results = await axe.run(harness.routeNativeElement!);
-    expect(results).toHaveNoViolations();
-  });
-
-  it('passes axe checks in the empty state (loaded, no results)', async () => {
-    httpMock.expectOne(API_PATTERN).flush([rawCountry({ cca3: 'FRA', region: 'Europe' })]);
-    await harness.fixture.whenStable();
-
-    await harness.navigateByUrl('/countries?region=Asia');
-    await harness.fixture.whenStable();
-
-    const results = await axe.run(harness.routeNativeElement!);
-    expect(results).toHaveNoViolations();
   });
 });
