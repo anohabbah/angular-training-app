@@ -110,7 +110,7 @@ test.describe('country detail', () => {
     await expect(detail(page, 'Currencies')).toContainText('N/A');
   });
 
-  test('a flag that 404s falls back to the neutral placeholder', async ({ page }) => {
+  test('a flag that 404s falls back to the ISO-code placeholder', async ({ page }) => {
     await mockCountriesApi(page, countriesFixture);
     // `'fr'` matches France's flag URL filename (fr.svg/fr.png).
     await mockFlags(page, { failFor: 'fr' });
@@ -120,6 +120,8 @@ test.describe('country detail', () => {
     const placeholder = page.getByTestId('flag-placeholder');
     await expect(placeholder).toBeVisible();
     await expect(placeholder).toHaveAttribute('role', 'img');
+    // The placeholder shows the country's cca3 code in place of the flag.
+    await expect(placeholder).toContainText('FRA');
     await expect(page.getByTestId('flag-container').locator('img')).toHaveCount(0);
   });
 

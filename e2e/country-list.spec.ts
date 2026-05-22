@@ -78,7 +78,7 @@ test.describe('country list grid', () => {
   });
 });
 
-test('a flag that 404s falls back to the neutral placeholder', async ({ page }) => {
+test('a flag that 404s falls back to the ISO-code placeholder', async ({ page }) => {
   await mockCountriesApi(page, countriesFixture);
   // `'ge'` is matched as a substring of the flag URL; it is unique among the
   // current fixture's flag filenames, so only Georgia's flag (ge.svg/ge.png) 404s.
@@ -88,9 +88,12 @@ test('a flag that 404s falls back to the neutral placeholder', async ({ page }) 
 
   const georgia = cardFor(page, 'Georgia');
 
-  // The <img> is replaced by the placeholder div (role="img").
-  await expect(georgia.locator('[data-testid="flag-placeholder"]')).toBeVisible();
-  await expect(georgia.locator('[data-testid="flag-placeholder"]')).toHaveAttribute('role', 'img');
+  // The <img> is replaced by the placeholder div (role="img"), which shows the
+  // country's cca3 code so a broken flag still identifies its country.
+  const placeholder = georgia.locator('[data-testid="flag-placeholder"]');
+  await expect(placeholder).toBeVisible();
+  await expect(placeholder).toHaveAttribute('role', 'img');
+  await expect(placeholder).toContainText('GEO');
   await expect(georgia.locator('img')).toHaveCount(0);
 
   // A country whose flag did NOT fail still renders a real <img>.
@@ -148,6 +151,16 @@ test.describe('full-page AXE audits', () => {
 
     await page.goto('/countries?name=zzzznomatch');
     await expect(page.getByText('No countries found')).toBeVisible();
+
+    await expectNoAxeViolations(page);
+  });
+
+  test('broken-flag placeholder state passes axe', async ({ page }) => {
+    await mockCountriesApi(page, countriesFixture);
+    await mockFlags(page, { failFor: 'ge' });
+
+    await page.goto('/countries');
+    await expect(cardFor(page, 'Georgia').getByTestId('flag-placeholder')).toBeVisible();
 
     await expectNoAxeViolations(page);
   });

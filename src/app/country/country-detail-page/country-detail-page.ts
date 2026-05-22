@@ -44,9 +44,14 @@ import { ErrorPanel } from '../error-panel/error-panel';
                 data-testid="flag-placeholder"
                 role="img"
                 [attr.aria-label]="flagAlt()"
-                class="flex h-full w-full items-center justify-center bg-(--mat-sys-surface-variant) text-5xl"
+                class="flex h-full w-full flex-col items-center justify-center gap-1 bg-(--mat-sys-surface-container-high) text-(--mat-sys-on-surface-variant)"
               >
-                <span aria-hidden="true">🏳</span>
+                <span aria-hidden="true" class="text-7xl font-bold tracking-[0.2em]">
+                  {{ country()!.cca3 }}
+                </span>
+                <span aria-hidden="true" class="text-base tracking-wide uppercase">
+                  Flag unavailable
+                </span>
               </div>
             }
           </div>
