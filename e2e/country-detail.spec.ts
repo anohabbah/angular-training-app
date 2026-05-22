@@ -10,22 +10,26 @@ import {
 import { mockFlags } from './support/flags';
 
 /**
- * Phase 6 — country-detail: the `/countries/:cca3` detail page observed through
- * the served app. The page resolves a country from the store, renders its flag,
- * names, region/subregion/capital/population, sorted languages and currencies,
- * and a set of bordering-country chips; absent optional attributes display
- * "N/A"; unresolvable border codes are dropped; an unknown code shows
- * "Country not found"; a failed load shows the error panel with Retry. Focus
- * moves to the detail `<h1>` on every navigation, including border-to-border
- * hops where the component instance is reused.
+ * country-detail: the `/countries/:cca3` detail page observed through the served
+ * app. The page resolves a country from the store and renders it as a hero
+ * banner — the flag with the common name (the `<h1>`) and the official name
+ * overlaid on it — above a card whose description list holds
+ * region/subregion/capital/population, sorted languages and currencies, plus a
+ * set of bordering-country chips; absent optional attributes display "N/A";
+ * unresolvable border codes are dropped; an unknown code shows "Country not
+ * found"; a failed load shows the error panel with Retry. Focus moves to the
+ * detail `<h1>` on every navigation, including border-to-border hops where the
+ * component instance is reused.
  *
  * Interception is registered BEFORE `goto`, because `CountriesStore`'s `onInit`
  * hook fires `loadAll()` as soon as the store is first injected.
  */
 
-/** A row paragraph on the detail page located by its `<strong>` label. */
-const row = (page: Page, label: string) =>
-  page.locator('p').filter({ has: page.getByText(label, { exact: true }) });
+/** The `<dd>` value paired with the `<dt>` term of the given label. */
+const detail = (page: Page, label: string) =>
+  page
+    .locator('dt', { hasText: new RegExp(`^${label}$`) })
+    .locator('xpath=following-sibling::dd[1]');
 
 /** The "Bordering countries" section. */
 const borderSection = (page: Page) => page.getByRole('region', { name: 'Bordering countries' });
@@ -44,19 +48,20 @@ test.describe('country detail', () => {
     await expect(flag).toBeVisible();
     await expect(flag).toHaveAttribute('alt', /.+/);
 
-    // Common name in the <h1>, official name in its own row.
+    // Common name in the <h1>; official name in the hero subtitle — both
+    // scoped to the hero <header> so this asserts the overlay, not a stray match.
     await expect(page.getByRole('heading', { level: 1, name: 'France' })).toBeVisible();
-    await expect(row(page, 'Official Name:')).toContainText('French Republic');
+    await expect(page.locator('article header').getByText('French Republic')).toBeVisible();
 
     // Region, subregion, capital, formatted population.
-    await expect(row(page, 'Region:')).toContainText('Europe');
-    await expect(row(page, 'Subregion:')).toContainText('Western Europe');
-    await expect(row(page, 'Capital:')).toContainText('Paris');
-    await expect(row(page, 'Population:')).toContainText('67,391,582');
+    await expect(detail(page, 'Region')).toContainText('Europe');
+    await expect(detail(page, 'Subregion')).toContainText('Western Europe');
+    await expect(detail(page, 'Capital')).toContainText('Paris');
+    await expect(detail(page, 'Population')).toContainText('67,391,582');
 
     // Single-language / single-currency formatting.
-    await expect(row(page, 'Languages:')).toContainText('French');
-    await expect(row(page, 'Currencies:')).toContainText('Euro (€)');
+    await expect(detail(page, 'Languages')).toContainText('French');
+    await expect(detail(page, 'Currencies')).toContainText('Euro (€)');
   });
 
   test('renders currencies sorted by name, with symbol-in-parens and name-only fallback', async ({
@@ -67,7 +72,7 @@ test.describe('country detail', () => {
     await page.goto('/countries/BTN');
 
     await expect(page.getByRole('heading', { level: 1, name: 'Bhutan' })).toBeVisible();
-    await expect(row(page, 'Currencies:')).toContainText('Bhutanese ngultrum, Indian rupee (₹)');
+    await expect(detail(page, 'Currencies')).toContainText('Bhutanese ngultrum, Indian rupee (₹)');
   });
 
   test('renders multiple languages comma-joined in sorted order', async ({ page }) => {
@@ -77,7 +82,7 @@ test.describe('country detail', () => {
     await page.goto('/countries/ZAF');
 
     await expect(page.getByRole('heading', { level: 1, name: 'South Africa' })).toBeVisible();
-    await expect(row(page, 'Languages:')).toContainText('Afrikaans, English, Zulu');
+    await expect(detail(page, 'Languages')).toContainText('Afrikaans, English, Zulu');
   });
 
   test('shows "N/A" for a missing capital', async ({ page }) => {
@@ -85,7 +90,7 @@ test.describe('country detail', () => {
     await page.goto('/countries/VAT');
 
     await expect(page.getByRole('heading', { level: 1, name: 'Vatican City' })).toBeVisible();
-    await expect(row(page, 'Capital:')).toContainText('N/A');
+    await expect(detail(page, 'Capital')).toContainText('N/A');
   });
 
   test('shows "N/A" for a missing subregion', async ({ page }) => {
@@ -93,7 +98,7 @@ test.describe('country detail', () => {
     await page.goto('/countries/AUS');
 
     await expect(page.getByRole('heading', { level: 1, name: 'Australia' })).toBeVisible();
-    await expect(row(page, 'Subregion:')).toContainText('N/A');
+    await expect(detail(page, 'Subregion')).toContainText('N/A');
   });
 
   test('shows "N/A" for empty languages and empty currencies', async ({ page }) => {
@@ -101,8 +106,8 @@ test.describe('country detail', () => {
     await page.goto('/countries/BVT');
 
     await expect(page.getByRole('heading', { level: 1, name: 'Bouvet Island' })).toBeVisible();
-    await expect(row(page, 'Languages:')).toContainText('N/A');
-    await expect(row(page, 'Currencies:')).toContainText('N/A');
+    await expect(detail(page, 'Languages')).toContainText('N/A');
+    await expect(detail(page, 'Currencies')).toContainText('N/A');
   });
 
   test('a flag that 404s falls back to the neutral placeholder', async ({ page }) => {
@@ -161,7 +166,7 @@ test.describe('country detail', () => {
     await expect(page).toHaveURL(/\/countries\/DEU$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Germany' })).toBeVisible();
     // The detail content re-rendered for the neighbour.
-    await expect(row(page, 'Capital:')).toContainText('Berlin');
+    await expect(detail(page, 'Capital')).toContainText('Berlin');
   });
 
   test('a deep-link to /countries/:cca3 loads correctly from a cold store', async ({ page }) => {
@@ -171,7 +176,7 @@ test.describe('country detail', () => {
 
     await expect(page.getByRole('article')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: 'France' })).toBeVisible();
-    await expect(row(page, 'Capital:')).toContainText('Paris');
+    await expect(detail(page, 'Capital')).toContainText('Paris');
   });
 
   test('an unknown cca3 shows "Country not found"', async ({ page }) => {
@@ -197,7 +202,7 @@ test.describe('country detail', () => {
     // Retry recovers and the detail page renders.
     await page.getByRole('button', { name: 'Retry' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'France' })).toBeVisible();
-    await expect(row(page, 'Capital:')).toContainText('Paris');
+    await expect(detail(page, 'Capital')).toContainText('Paris');
   });
 
   test('focus moves to the <h1> on detail navigation and on a border-to-border hop', async ({

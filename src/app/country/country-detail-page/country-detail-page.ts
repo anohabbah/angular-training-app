@@ -10,6 +10,7 @@ import {
   linkedSignal,
   viewChild,
 } from '@angular/core';
+import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatChip, MatChipSet } from '@angular/material/chips';
 import { RouterLink } from '@angular/router';
 
@@ -19,47 +20,68 @@ import { ErrorPanel } from '../error-panel/error-panel';
 @Component({
   selector: 'app-country-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgOptimizedImage, RouterLink, ErrorPanel, MatChip, MatChipSet],
+  imports: [NgOptimizedImage, RouterLink, ErrorPanel, MatCard, MatCardContent, MatChip, MatChipSet],
   template: `
     @if (store.error()) {
       <app-error-panel [message]="store.error()!" (retry)="store.loadAll()" />
     } @else if (store.callState() === 'init' || store.loading()) {
       <div aria-live="polite" aria-label="Loading country details">Loading…</div>
     } @else if (country()) {
-      <article>
-        <div data-testid="flag-container" class="relative h-[200px] w-[300px] overflow-hidden">
-          @if (!flagError()) {
-            <img
-              [ngSrc]="flagSrc()"
-              [alt]="flagAlt()"
-              fill
-              loading="lazy"
-              class="object-contain"
-              (error)="flagError.set(true)"
-            />
-          } @else {
-            <div
-              data-testid="flag-placeholder"
-              role="img"
-              [attr.aria-label]="flagAlt()"
-              class="flex h-full w-full items-center justify-center bg-[var(--mat-sys-surface-variant)]"
-            >
-              <span aria-hidden="true">🏳</span>
-            </div>
-          }
-        </div>
+      <article class="mx-auto max-w-4xl">
+        <header class="relative h-[340px] overflow-hidden rounded-xl shadow-md">
+          <div data-testid="flag-container" class="relative h-full w-full">
+            @if (!flagError()) {
+              <img
+                [ngSrc]="flagSrc()"
+                [alt]="flagAlt()"
+                fill
+                loading="lazy"
+                class="object-cover"
+                (error)="flagError.set(true)"
+              />
+            } @else {
+              <div
+                data-testid="flag-placeholder"
+                role="img"
+                [attr.aria-label]="flagAlt()"
+                class="flex h-full w-full items-center justify-center bg-[var(--mat-sys-surface-variant)] text-5xl"
+              >
+                <span aria-hidden="true">🏳</span>
+              </div>
+            }
+          </div>
 
-        <h1 #heading tabindex="-1">{{ country()!.name.common }}</h1>
-        <p><strong>Official Name:</strong> {{ country()!.name.official }}</p>
-        <p><strong>Region:</strong> {{ country()!.region }}</p>
-        <p><strong>Subregion:</strong> {{ subregionDisplay() }}</p>
-        <p><strong>Capital:</strong> {{ capitalDisplay() }}</p>
-        <p><strong>Population:</strong> {{ populationDisplay() }}</p>
-        <p><strong>Languages:</strong> {{ languagesDisplay() }}</p>
-        <p><strong>Currencies:</strong> {{ currenciesDisplay() }}</p>
+          <div
+            class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 via-black/55 to-transparent px-6 pt-24 pb-6"
+          >
+            <h1 #heading tabindex="-1" class="text-4xl font-bold text-white">
+              {{ country()!.name.common }}
+            </h1>
+            <p class="mt-1 text-white/80">{{ country()!.name.official }}</p>
+          </div>
+        </header>
 
-        <section aria-label="Bordering countries">
-          <h2>Bordering Countries</h2>
+        <mat-card class="mt-6">
+          <mat-card-content>
+            <dl class="grid grid-cols-[auto_1fr] gap-x-10 gap-y-3 py-2 text-[15px]">
+              <dt class="font-medium text-[var(--mat-sys-on-surface-variant)]">Region</dt>
+              <dd class="m-0">{{ country()!.region }}</dd>
+              <dt class="font-medium text-[var(--mat-sys-on-surface-variant)]">Subregion</dt>
+              <dd class="m-0">{{ subregionDisplay() }}</dd>
+              <dt class="font-medium text-[var(--mat-sys-on-surface-variant)]">Capital</dt>
+              <dd class="m-0">{{ capitalDisplay() }}</dd>
+              <dt class="font-medium text-[var(--mat-sys-on-surface-variant)]">Population</dt>
+              <dd class="m-0">{{ populationDisplay() }}</dd>
+              <dt class="font-medium text-[var(--mat-sys-on-surface-variant)]">Languages</dt>
+              <dd class="m-0">{{ languagesDisplay() }}</dd>
+              <dt class="font-medium text-[var(--mat-sys-on-surface-variant)]">Currencies</dt>
+              <dd class="m-0">{{ currenciesDisplay() }}</dd>
+            </dl>
+          </mat-card-content>
+        </mat-card>
+
+        <section aria-label="Bordering countries" class="mt-6">
+          <h2 class="mb-3 text-lg font-semibold">Bordering Countries</h2>
           @if (borders().length > 0) {
             <mat-chip-set>
               @for (neighbour of borders(); track neighbour.cca3) {
