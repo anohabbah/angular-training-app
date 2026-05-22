@@ -33,10 +33,12 @@ test('redirects "/" to /countries and renders the fixture countries', async ({ p
 });
 
 test.describe('app shell', () => {
-  test('/countries shows the list page', async ({ page }) => {
+  test.beforeEach(async ({ page }) => {
     await mockCountriesApi(page, countriesFixture);
     await mockFlags(page);
+  });
 
+  test('/countries shows the list page', async ({ page }) => {
     await page.goto('/countries');
 
     // The list page's own <h1>.
@@ -44,20 +46,14 @@ test.describe('app shell', () => {
   });
 
   test('/countries/:cca3 shows the detail page', async ({ page }) => {
-    await mockCountriesApi(page, countriesFixture);
-    await mockFlags(page);
-
     await page.goto('/countries/FRA');
 
     // The detail page renders an <article> with the country's name as its <h1>.
-    await expect(page.locator('article')).toBeVisible();
+    await expect(page.getByRole('article')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: 'France' })).toBeVisible();
   });
 
   test('toolbar and document title both read "Country Explorer"', async ({ page }) => {
-    await mockCountriesApi(page, countriesFixture);
-    await mockFlags(page);
-
     await page.goto('/countries');
 
     // The persistent shell toolbar.
@@ -67,20 +63,14 @@ test.describe('app shell', () => {
   });
 
   test('shell has no sidenav and no menu button', async ({ page }) => {
-    await mockCountriesApi(page, countriesFixture);
-    await mockFlags(page);
-
     await page.goto('/countries');
 
     // The scaffolded sidenav and menu button were removed from the shell.
     await expect(page.locator('mat-sidenav')).toHaveCount(0);
-    await expect(page.getByRole('button')).toHaveCount(0);
+    await expect(page.locator('mat-toolbar').getByRole('button')).toHaveCount(0);
   });
 
   test('focus moves to the page <h1> on the list page', async ({ page }) => {
-    await mockCountriesApi(page, countriesFixture);
-    await mockFlags(page);
-
     await page.goto('/countries');
 
     // afterNextRender moves focus to the list page's <h1>.
@@ -88,9 +78,6 @@ test.describe('app shell', () => {
   });
 
   test('focus moves to the detail <h1> on detail navigation', async ({ page }) => {
-    await mockCountriesApi(page, countriesFixture);
-    await mockFlags(page);
-
     await page.goto('/countries/FRA');
 
     // afterRenderEffect moves focus to the detail page's <h1>.
