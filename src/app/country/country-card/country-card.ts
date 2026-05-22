@@ -26,7 +26,7 @@ import { Country } from '../data/country.schema';
               data-testid="flag-placeholder"
               role="img"
               [attr.aria-label]="flagAlt()"
-              class="flex h-full w-full items-center justify-center bg-[var(--mat-sys-surface-variant)]"
+              class="flex h-full w-full items-center justify-center bg-(--mat-sys-surface-variant)"
             >
               <span aria-hidden="true">🏳</span>
             </div>

@@ -218,6 +218,21 @@ test.describe('country detail', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Germany' })).toBeFocused();
   });
 
+  test('the programmatically-focused <h1> shows no visible focus ring', async ({ page }) => {
+    await page.goto('/countries/FRA');
+    await expect(page.getByRole('heading', { level: 1, name: 'France' })).toBeFocused();
+
+    // Activate the border chip with the keyboard so the browser's interaction
+    // modality is "keyboard" when afterRenderEffect moves focus to the new <h1>.
+    // Under that modality a programmatic .focus() draws a :focus-visible ring —
+    // which a non-interactive, Tab-unreachable heading must not show.
+    await borderSection(page).getByRole('link', { name: 'Germany' }).press('Enter');
+
+    const heading = page.getByRole('heading', { level: 1, name: 'Germany' });
+    await expect(heading).toBeFocused();
+    await expect(heading).toHaveCSS('outline-style', 'none');
+  });
+
   test('passes a full-page AXE audit in the loaded state', async ({ page }) => {
     await page.goto('/countries/FRA');
     await expect(page.getByRole('article')).toBeVisible();

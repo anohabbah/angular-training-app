@@ -28,7 +28,7 @@ function toNumberOrNull(value: string | undefined): number | null {
   host: { class: 'block' },
   imports: [FilterBar, CountryCard, ErrorPanel],
   template: `
-    <h1 #heading tabindex="-1" class="mb-6">Countries</h1>
+    <h1 #heading tabindex="-1" class="mb-6 focus:outline-none">Countries</h1>
 
     <app-filter-bar
       [regions]="store.regions()"

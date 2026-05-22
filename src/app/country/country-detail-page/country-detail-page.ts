@@ -28,7 +28,7 @@ import { ErrorPanel } from '../error-panel/error-panel';
       <div aria-live="polite" aria-label="Loading country details">Loading…</div>
     } @else if (country()) {
       <article class="mx-auto max-w-4xl">
-        <header class="relative h-[340px] overflow-hidden rounded-xl shadow-md">
+        <header class="relative h-85 overflow-hidden rounded-xl shadow-md">
           <div data-testid="flag-container" class="relative h-full w-full">
             @if (!flagError()) {
               <img
@@ -44,7 +44,7 @@ import { ErrorPanel } from '../error-panel/error-panel';
                 data-testid="flag-placeholder"
                 role="img"
                 [attr.aria-label]="flagAlt()"
-                class="flex h-full w-full items-center justify-center bg-[var(--mat-sys-surface-variant)] text-5xl"
+                class="flex h-full w-full items-center justify-center bg-(--mat-sys-surface-variant) text-5xl"
               >
                 <span aria-hidden="true">🏳</span>
               </div>
@@ -54,7 +54,7 @@ import { ErrorPanel } from '../error-panel/error-panel';
           <div
             class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 via-black/55 to-transparent px-6 pt-24 pb-6"
           >
-            <h1 #heading tabindex="-1" class="text-4xl font-bold text-white">
+            <h1 #heading tabindex="-1" class="text-4xl font-bold text-white focus:outline-none">
               {{ country()!.name.common }}
             </h1>
             <p class="mt-1 text-white/80">{{ country()!.name.official }}</p>
@@ -64,17 +64,17 @@ import { ErrorPanel } from '../error-panel/error-panel';
         <mat-card class="mt-6">
           <mat-card-content>
             <dl class="grid grid-cols-[auto_1fr] gap-x-10 gap-y-3 py-2 text-[15px]">
-              <dt class="font-medium text-[var(--mat-sys-on-surface-variant)]">Region</dt>
+              <dt class="font-medium text-(--mat-sys-on-surface-variant)">Region</dt>
               <dd class="m-0">{{ country()!.region }}</dd>
-              <dt class="font-medium text-[var(--mat-sys-on-surface-variant)]">Subregion</dt>
+              <dt class="font-medium text-(--mat-sys-on-surface-variant)">Subregion</dt>
               <dd class="m-0">{{ subregionDisplay() }}</dd>
-              <dt class="font-medium text-[var(--mat-sys-on-surface-variant)]">Capital</dt>
+              <dt class="font-medium text-(--mat-sys-on-surface-variant)">Capital</dt>
               <dd class="m-0">{{ capitalDisplay() }}</dd>
-              <dt class="font-medium text-[var(--mat-sys-on-surface-variant)]">Population</dt>
+              <dt class="font-medium text-(--mat-sys-on-surface-variant)">Population</dt>
               <dd class="m-0">{{ populationDisplay() }}</dd>
-              <dt class="font-medium text-[var(--mat-sys-on-surface-variant)]">Languages</dt>
+              <dt class="font-medium text-(--mat-sys-on-surface-variant)">Languages</dt>
               <dd class="m-0">{{ languagesDisplay() }}</dd>
-              <dt class="font-medium text-[var(--mat-sys-on-surface-variant)]">Currencies</dt>
+              <dt class="font-medium text-(--mat-sys-on-surface-variant)">Currencies</dt>
               <dd class="m-0">{{ currenciesDisplay() }}</dd>
             </dl>
           </mat-card-content>
