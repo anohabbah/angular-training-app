@@ -34,10 +34,15 @@ import { Country } from '../data/country.schema';
         </div>
 
         <mat-card-content>
-          <h3>{{ country().name.common }}</h3>
-          <p><strong>Region:</strong> {{ country().region }}</p>
-          <p><strong>Capital:</strong> {{ capitalDisplay() }}</p>
-          <p><strong>Population:</strong> {{ populationDisplay() }}</p>
+          <h3 class="mt-4">{{ country().name.common }}</h3>
+          <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+            <dt class="font-medium">Region</dt>
+            <dd class="m-0 text-right">{{ country().region }}</dd>
+            <dt class="font-medium">Capital</dt>
+            <dd class="m-0 text-right">{{ capitalDisplay() }}</dd>
+            <dt class="font-medium">Population</dt>
+            <dd class="m-0 text-right">{{ populationDisplay() }}</dd>
+          </dl>
         </mat-card-content>
       </mat-card>
     </a>
