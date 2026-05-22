@@ -73,3 +73,4 @@ rules:
     - Load the /tdd skill before drafting — it is the authoritative source for the red-green-refactor task ordering this artifact must reflect
     - Order tasks so each starts with its failing test (per the TDD workflow in context)
     - Note that Angular code-generation tasks are performed with the angular-developer skill loaded (per context)
+    - Any task that runs a shell command MUST use the canonical forms in the .claude/CLAUDE.md "Commands" section (pnpm + Angular builders) — reference that section rather than restating the commands; never npx, tsc, or the bare vitest CLI
