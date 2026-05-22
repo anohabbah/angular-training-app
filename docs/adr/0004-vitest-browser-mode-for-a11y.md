@@ -27,3 +27,18 @@ The trade-off: browser-mode runs are slower than jsdom and require a browser
 provider in the toolchain. Accepted — automated, complete a11y coverage is
 worth more than test speed for a project where accessibility is a hard
 requirement.
+
+## Amendment (2026-05-22, ADR-0010)
+
+AXE accessibility audits **move to the e2e suite** (`@axe-core/playwright`,
+full-page, per page state). Full-page audits catch cross-component defects —
+duplicate landmarks, broken heading order, page-wide focus order — that the
+per-component `toHaveNoViolations()` runs described above structurally cannot
+see. The unit suite no longer runs AXE.
+
+This does **not** revert the browser-mode decision. The unit suite stays in
+Vitest browser mode: ADR-0010's geometry carve-out keeps real-Tailwind
+layout/responsive assertions in the unit suite, and those still need real
+layout and rendering. The `axe-core` devDependency and the `toHaveNoViolations`
+matcher in `src/test-setup.ts` are removed when the last unit-level AXE
+assertion is retired.
