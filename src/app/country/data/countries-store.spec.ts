@@ -25,69 +25,12 @@ describe('CountriesStore', () => {
   afterEach(() => httpMock.verify());
 
   // ─────────────────────────────────────────────────────────────────────────
-  // onInit — the store self-initializes its load when first created
+  // 3.1  loadAll — concurrency edge: idempotent while a load is in flight
+  // The HTTP-lifecycle blocks (onInit, success, error, idempotent-when-loaded,
+  // retry-after-error) are retired here — they are covered by the Phase 3 e2e
+  // suite (e2e/country-data.spec.ts). This concurrency edge is impractical to
+  // trigger through the UI, so it stays as a unit test.
   // ─────────────────────────────────────────────────────────────────────────
-
-  describe('onInit – self-initializing load', () => {
-    it('issues the dataset request on store creation, with no explicit loadAll call', () => {
-      // The store was injected in beforeEach. No loadAll() is called in this
-      // test — the onInit hook must have triggered the request on its own.
-      const req = httpMock.expectOne(API_URL_PATTERN);
-      expect(store.loading()).toBe(true);
-
-      req.flush([]);
-      expect(store.loaded()).toBe(true);
-    });
-  });
-
-  // ─────────────────────────────────────────────────────────────────────────
-  // 3.1  loadAll — basic happy / error / idempotent paths
-  // (the load under test is the one onInit issued)
-  // ─────────────────────────────────────────────────────────────────────────
-
-  describe('loadAll – success', () => {
-    it('sets loading=true while the request is in flight', () => {
-      expect(store.loading()).toBe(true);
-      expect(store.loaded()).toBe(false);
-
-      httpMock.expectOne(API_URL_PATTERN).flush([]);
-    });
-
-    it('sets loaded=true and populates entities after success', () => {
-      const france = makeCountry();
-      const germany = makeCountry({
-        cca3: 'DEU',
-        name: { common: 'Germany', official: 'Federal Republic of Germany' },
-      });
-
-      httpMock.expectOne(API_URL_PATTERN).flush([france, germany]);
-
-      expect(store.loaded()).toBe(true);
-      expect(store.loading()).toBe(false);
-      expect(store.entities().length).toBe(2);
-    });
-
-    it('indexes entities by cca3', () => {
-      const france = makeCountry();
-
-      httpMock.expectOne(API_URL_PATTERN).flush([france]);
-
-      expect(store.entityMap()['FRA']).toBeDefined();
-      expect(store.entityMap()['FRA'].name.common).toBe('France');
-    });
-  });
-
-  describe('loadAll – error', () => {
-    it('sets error to a non-empty message on HTTP failure', () => {
-      httpMock
-        .expectOne(API_URL_PATTERN)
-        .flush('boom', { status: 500, statusText: 'Server Error' });
-
-      expect(store.error()).toBeTruthy();
-      expect(store.loading()).toBe(false);
-      expect(store.loaded()).toBe(false);
-    });
-  });
 
   describe('loadAll – idempotent while loading', () => {
     it('does not issue a second request when already loading', () => {
@@ -99,47 +42,6 @@ describe('CountriesStore', () => {
 
       // Only one outstanding request should exist.
       httpMock.expectOne(API_URL_PATTERN).flush([]);
-    });
-  });
-
-  describe('loadAll – idempotent when loaded', () => {
-    it('does not issue a second request when already loaded', () => {
-      // Resolve the onInit load.
-      httpMock.expectOne(API_URL_PATTERN).flush([]);
-
-      expect(store.loaded()).toBe(true);
-
-      // loadAll() after a completed load must NOT issue another request.
-      TestBed.runInInjectionContext(() => store.loadAll());
-
-      httpMock.expectNone(API_URL_PATTERN);
-    });
-  });
-
-  // ─────────────────────────────────────────────────────────────────────────
-  // 3.2  loadAll retry after error — clears error and re-fetches
-  // ─────────────────────────────────────────────────────────────────────────
-
-  describe('loadAll – retry after error', () => {
-    it('clears error and re-issues the request on a second loadAll call', () => {
-      // The onInit load fails.
-      httpMock
-        .expectOne(API_URL_PATTERN)
-        .flush('oops', { status: 500, statusText: 'Server Error' });
-
-      expect(store.error()).toBeTruthy();
-
-      // Retry — must re-fetch and clear the error while loading.
-      TestBed.runInInjectionContext(() => store.loadAll());
-
-      expect(store.loading()).toBe(true);
-      expect(store.error()).toBeFalsy();
-
-      // Flush the retry request successfully.
-      httpMock.expectOne(API_URL_PATTERN).flush([makeCountry()]);
-
-      expect(store.loaded()).toBe(true);
-      expect(store.error()).toBeFalsy();
     });
   });
 
